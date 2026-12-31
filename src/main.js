@@ -18,6 +18,7 @@ import {
   seedStarterPortfolioFromClient,
   updatePortfolioItem
 } from './data.js';
+import { initCommunity } from './communityUi.js';
 
 const state = {
   user: null,
@@ -1254,6 +1255,10 @@ function bindEvents() {
 // Initialize app
 if (ensureLocalhostOrigin()) {
   bindEvents();
+  const community = initCommunity({
+    attachDialogLightDismissFallback,
+    showGlobalAlert
+  });
   loadPortfolio();
 
   subscribeAuth((user) => {
@@ -1264,5 +1269,6 @@ if (ensureLocalhostOrigin()) {
       openStudio(state.studioTab, state.editingItem);
     }
     loadPortfolio();
+    community.onAuthChanged(user, state.isOwner);
   });
 }

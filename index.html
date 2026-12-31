@@ -39,10 +39,15 @@
           <a href="#design">Graphic Design</a>
           <a href="#apps">Apps</a>
           <a href="#photos">Photography</a>
+          <a href="#community">Community</a>
+          <a href="#blog">Blog</a>
           <a href="#about">About</a>
         </nav>
 
         <div class="header-actions" id="header-actions">
+          <button type="button" class="btn-secondary btn-nav-join" id="member-trigger-btn">
+            Join
+          </button>
           <button type="button" class="btn-ghost" id="studio-trigger-btn">
             Studio
           </button>
@@ -299,11 +304,61 @@
         </div>
       </section>
 
-      <!-- 05 About & Contact -->
+      <!-- 05 Community Showcase -->
+      <section class="editorial-section" id="community" aria-labelledby="community-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <span class="section-index">05</span>
+              <div>
+                <h2 id="community-heading" class="section-title">Community Showcase</h2>
+                <p class="section-subtitle">
+                  Join with your own @handle to share what you have made &mdash; either simply to showcase it, or open for tips, tricks, advice, and encouragement.
+                </p>
+              </div>
+            </div>
+            <div class="section-cta-group">
+              <button type="button" class="btn-primary" id="share-work-btn">
+                + Share Creation
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar community-filter-row" id="community-filters" role="tablist" aria-label="Filter community creations"></div>
+          <div class="community-grid" id="community-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 06 Community Blog & Chat -->
+      <section class="editorial-section editorial-section-tinted" id="blog" aria-labelledby="blog-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-heading-group">
+              <span class="section-index">06</span>
+              <div>
+                <h2 id="blog-heading" class="section-title">Community Blog &amp; Chat</h2>
+                <p class="section-subtitle">
+                  An open space to talk about anything and everything regarding the site, apps, graphic design, and projects you are building.
+                </p>
+              </div>
+            </div>
+            <div class="section-cta-group">
+              <button type="button" class="btn-primary" id="new-blog-btn">
+                + Start a Discussion
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar community-filter-row" id="blog-filters" role="tablist" aria-label="Filter blog topics"></div>
+          <div class="blog-list" id="blog-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 07 About & Contact -->
       <section class="editorial-section" id="about" aria-labelledby="about-heading">
         <div class="container about-grid">
           <div class="section-heading-group">
-            <span class="section-index">05</span>
+            <span class="section-index">07</span>
             <div>
               <h2 id="about-heading" class="section-title">About &amp; Contact</h2>
               <p class="section-subtitle" id="about-location">United States</p>
@@ -340,10 +395,366 @@
         </p>
         <div class="footer-links">
           <a href="#top">Back to top</a>
+          <button type="button" class="link-button" id="footer-join-btn">Join Community</button>
           <button type="button" class="link-button" id="footer-studio-btn">Owner Studio</button>
         </div>
       </div>
     </footer>
+
+    <!-- Member Join / Profile Modal -->
+    <dialog id="member-dialog" class="modal-dialog modal-medium" closedby="any" aria-labelledby="member-dialog-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">zzninety7.com Community</p>
+            <h2 id="member-dialog-title" class="modal-heading">Join with your @handle</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="member-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <div id="member-signin-step" class="studio-auth-view">
+          <p class="studio-intro">
+            Sign in securely with Google to reserve your unique <strong>@handle</strong>, share creations, like others&rsquo; work, exchange tips &amp; advice, and join the blog chat.
+          </p>
+          <p class="field-hint">
+            Accounts use secure Google Sign-In so zzninety7.com never stores raw passwords on disk.
+          </p>
+          <div class="studio-auth-actions">
+            <button type="button" class="btn-primary" id="member-google-signin-btn">
+              Continue with Google
+            </button>
+            <a
+              id="member-standalone-link"
+              class="btn-secondary"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Open in Browser to Sign In
+            </a>
+          </div>
+          <p class="studio-auth-error" id="member-auth-error" role="alert" hidden></p>
+        </div>
+
+        <form id="member-profile-form" class="studio-form" hidden>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="member-handle-input">Username Handle *</label>
+              <span id="member-handle-hint" class="field-hint">
+                3&ndash;24 characters: lowercase letters, numbers, or underscores (e.g. <code>pixel_maker</code>). Permanent once claimed.
+              </span>
+              <div class="handle-input-wrap">
+                <span class="handle-prefix" aria-hidden="true">@</span>
+                <input
+                  id="member-handle-input"
+                  name="handle"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="24"
+                  pattern="[a-z0-9_]{3,24}"
+                  autocomplete="username"
+                  placeholder="your_handle"
+                  aria-describedby="member-handle-hint"
+                  data-error="member-handle-error"
+                />
+              </div>
+              <div id="member-handle-error" class="error-msg">
+                <span role="img" aria-label="Error">&#x274C;</span> Use 3&ndash;24 lowercase letters, numbers, or underscores.
+              </div>
+              <p class="field-hint" id="member-handle-status" aria-live="polite"></p>
+            </div>
+
+            <div class="field full">
+              <label for="member-name-input">Display Name *</label>
+              <input
+                id="member-name-input"
+                name="displayName"
+                type="text"
+                required
+                maxlength="60"
+                autocomplete="name"
+                placeholder="How you appear next to your @handle"
+                data-error="member-name-error"
+              />
+              <div id="member-name-error" class="error-msg">
+                <span role="img" aria-label="Error">&#x274C;</span> Please enter a display name.
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="member-bio-input">Short Bio (optional)</label>
+              <textarea
+                id="member-bio-input"
+                name="bio"
+                maxlength="300"
+                placeholder="What do you like making or exploring?"
+              ></textarea>
+            </div>
+          </div>
+
+          <p class="form-feedback" id="member-form-feedback" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" id="member-signout-btn">Sign Out</button>
+            <div class="form-actions-right">
+              <button type="button" class="btn-ghost" data-close-dialog="member-dialog">Cancel</button>
+              <button type="submit" class="btn-primary" id="member-save-btn">Claim @handle &amp; Join</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Share Community Creation Modal -->
+    <dialog id="share-work-dialog" class="modal-dialog modal-studio" closedby="any" aria-labelledby="share-work-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="share-work-author-label">Sharing as Community Member</p>
+            <h2 id="share-work-title" class="modal-heading">Share Something You Created</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="share-work-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="share-work-form" class="studio-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="cw-title">Creation Title *</label>
+              <input id="cw-title" name="title" type="text" required maxlength="120" placeholder="e.g. Retro Poster Series or Custom Budget Widget" />
+            </div>
+
+            <div class="field">
+              <label for="cw-category">Category *</label>
+              <select id="cw-category" name="category">
+                <option value="Graphic Design">Graphic Design</option>
+                <option value="Apps & Code">Apps &amp; Code</option>
+                <option value="Photography">Photography</option>
+                <option value="Illustration & 3D">Illustration &amp; 3D</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="cw-link">Project / Repo Link (optional)</label>
+              <input id="cw-link" name="projectUrl" type="url" maxlength="400" placeholder="https://..." />
+            </div>
+
+            <div class="field full">
+              <span class="field-label-text">How would you like to share this? *</span>
+              <div class="share-mode-grid" role="radiogroup" aria-label="Sharing mode">
+                <label class="mode-card">
+                  <input type="radio" name="shareMode" value="feedback" checked />
+                  <div>
+                    <strong>Open for Tips, Tricks &amp; Advice</strong>
+                    <span>Invite members to like your work AND share constructive tips, tricks, advice, and encouragement.</span>
+                  </div>
+                </label>
+                <label class="mode-card">
+                  <input type="radio" name="shareMode" value="showcase" />
+                  <div>
+                    <strong>Simply Share (Showcase)</strong>
+                    <span>Put your work on display so others can enjoy and like it&mdash;no advice thread.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="field full" id="cw-prompt-field">
+              <label for="cw-prompt">What tips or advice would be most helpful? (optional)</label>
+              <input
+                id="cw-prompt"
+                name="feedbackPrompt"
+                type="text"
+                maxlength="300"
+                placeholder="e.g. Color balance, layout spacing, code cleanup, or UX polish..."
+              />
+            </div>
+
+            <div class="field full">
+              <label for="cw-summary">Story &amp; Details *</label>
+              <textarea
+                id="cw-summary"
+                name="summary"
+                required
+                maxlength="1500"
+                placeholder="Tell everyone what you built or designed, tools used, and what inspired it."
+              ></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="cw-image-file">Upload Preview Image *</label>
+              <div class="upload-box">
+                <input id="cw-image-file" type="file" accept="image/*" />
+                <input
+                  id="cw-image-url"
+                  name="imageUrl"
+                  type="text"
+                  placeholder="Or paste an image URL (https://...)"
+                />
+                <span class="field-hint">Images are automatically resized and compressed for fast gallery loading.</span>
+                <img id="cw-image-preview" class="upload-preview" src="" alt="Preview" hidden />
+              </div>
+            </div>
+          </div>
+
+          <p class="form-feedback" id="cw-form-feedback" role="status" aria-live="polite"></p>
+          <div class="form-actions-right">
+            <button type="button" class="btn-ghost" data-close-dialog="share-work-dialog">Cancel</button>
+            <button type="submit" class="btn-primary" id="cw-submit-btn">Publish Creation</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Community Creation Detail & Tips/Advice Modal -->
+    <dialog id="work-thread-dialog" class="modal-dialog modal-lightbox" closedby="any" aria-labelledby="work-thread-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="work-thread-kicker"></p>
+            <h2 id="work-thread-title" class="modal-heading"></h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="work-thread-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="thread-layout">
+          <div class="thread-media-col">
+            <img id="work-thread-img" class="thread-cover-img" src="" alt="" />
+            <p id="work-thread-summary" class="thread-body-copy"></p>
+            <div class="thread-action-bar" id="work-thread-actions"></div>
+          </div>
+
+          <div class="thread-comments-col">
+            <div id="work-thread-prompt-box" class="advice-callout" hidden></div>
+
+            <div id="work-thread-showcase-note" class="showcase-only-note" hidden>
+              Shared in <strong>Simply Share</strong> mode. Give it a like to show appreciation for their work!
+            </div>
+
+            <div id="work-tips-section">
+              <h3 class="thread-subheading">Tips, Tricks &amp; Advice</h3>
+              <div id="work-tips-list" class="thread-list" aria-live="polite"></div>
+
+              <form id="work-tip-form" class="thread-composer">
+                <div class="composer-row">
+                  <label for="tip-kind-select" class="visually-hidden">Type of feedback</label>
+                  <select id="tip-kind-select" name="kind">
+                    <option value="Tip">Tip</option>
+                    <option value="Trick">Trick</option>
+                    <option value="Advice">Advice</option>
+                    <option value="Encouragement">Encouragement</option>
+                  </select>
+                </div>
+                <label for="tip-body-input" class="visually-hidden">Share a helpful tip, trick, or advice</label>
+                <textarea
+                  id="tip-body-input"
+                  name="body"
+                  required
+                  maxlength="1500"
+                  placeholder="Share a helpful tip, trick, constructive advice, or encouragement..."
+                ></textarea>
+                <div class="composer-footer">
+                  <span class="form-feedback" id="tip-form-feedback" role="status"></span>
+                  <button type="submit" class="btn-primary" id="tip-submit-btn">Post Feedback</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Write Blog Post Modal -->
+    <dialog id="blog-compose-dialog" class="modal-dialog modal-studio" closedby="any" aria-labelledby="blog-compose-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="blog-compose-author-label">Community Blog &amp; Chat</p>
+            <h2 id="blog-compose-title" class="modal-heading">Start a New Discussion</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="blog-compose-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="blog-compose-form" class="studio-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="bp-title">Topic Title *</label>
+              <input id="bp-title" name="title" type="text" required maxlength="140" placeholder="e.g. Favorite design tools? or Ideas for Daycare Tracker" />
+            </div>
+            <div class="field">
+              <label for="bp-topic">Category *</label>
+              <select id="bp-topic" name="topic">
+                <option value="General Chat">General Chat</option>
+                <option value="Site Feedback">Site Feedback</option>
+                <option value="Daycare Tracker">Daycare Tracker</option>
+                <option value="Graphic Design">Graphic Design</option>
+                <option value="App Ideas">App Ideas</option>
+                <option value="Show & Tell">Show &amp; Tell</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bp-project-tag">Related Project (optional)</label>
+              <input id="bp-project-tag" name="projectTag" type="text" maxlength="80" placeholder="e.g. Daycare Tracker, zzninety7.com" />
+            </div>
+            <div class="field full">
+              <label for="bp-body">Post Content *</label>
+              <textarea
+                id="bp-body"
+                name="body"
+                required
+                maxlength="5000"
+                style="min-height: 160px;"
+                placeholder="Write your thoughts, questions, project updates, or discussion starter..."
+              ></textarea>
+            </div>
+          </div>
+
+          <p class="form-feedback" id="bp-form-feedback" role="status" aria-live="polite"></p>
+          <div class="form-actions-right">
+            <button type="button" class="btn-ghost" data-close-dialog="blog-compose-dialog">Cancel</button>
+            <button type="submit" class="btn-primary" id="bp-submit-btn">Publish Post</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Blog Reader & Chat Thread Modal -->
+    <dialog id="blog-thread-dialog" class="modal-dialog modal-studio" closedby="any" aria-labelledby="blog-thread-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="blog-thread-kicker"></p>
+            <h2 id="blog-thread-title" class="modal-heading"></h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="blog-thread-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="blog-reader-body" id="blog-thread-body"></div>
+        <div class="thread-action-bar" id="blog-thread-actions"></div>
+
+        <div class="blog-replies-section">
+          <h3 class="thread-subheading">Discussion &amp; Chat</h3>
+          <div id="blog-comments-list" class="thread-list" aria-live="polite"></div>
+
+          <form id="blog-comment-form" class="thread-composer">
+            <label for="blog-comment-input" class="visually-hidden">Add a reply to the chat</label>
+            <textarea
+              id="blog-comment-input"
+              name="body"
+              required
+              maxlength="1500"
+              placeholder="Join the conversation — share thoughts, questions, or ideas..."
+            ></textarea>
+            <div class="composer-footer">
+              <span class="form-feedback" id="blog-comment-feedback" role="status"></span>
+              <button type="submit" class="btn-primary" id="blog-comment-submit-btn">Post Reply</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Lightbox Modal (Graphic Design & Photography) -->
     <dialog id="lightbox-dialog" class="modal-dialog modal-lightbox" closedby="any" aria-labelledby="lightbox-title">

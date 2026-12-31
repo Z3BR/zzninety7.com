@@ -281,3 +281,78 @@ export function buildStarterSeed(ownerId = 'seed-owner') {
     ]
   };
 }
+
+export function buildCommunityStarterSeed(ownerId = 'zzninety7-studio') {
+  const now = new Date().toISOString();
+
+  return {
+    communityWorks: [
+      {
+        id: 'cw-swiss-poster-study',
+        title: 'Grid & Balance — Poster Typography Experiment',
+        category: 'Graphic Design',
+        summary:
+          'Testing asymmetric Swiss grid ratios and contrasting warm vermilion geometry against matte archival paper. Curious how the spacing feels around the bottom caption block.',
+        imageUrl: '/images/design-poster.jpg',
+        projectUrl: '#design',
+        shareMode: 'feedback',
+        feedbackPrompt:
+          'Would love tips on typographic hierarchy, margin balance, or alternative color pairings!',
+        likedBy: [],
+        likesCount: 0,
+        isPublic: true,
+        ownerId,
+        ownerHandle: 'zzninety7_studio',
+        createdAt: now
+      },
+      {
+        id: 'cw-daycare-dark-ui',
+        title: 'Daycare Tracker — Offline Calendar Dark UI',
+        category: 'Apps & Code',
+        summary:
+          'Sharing the final dark-slate mobile calendar and payment invoice screens from Daycare Tracker v1.0.0. Built to stay fast, readable, and completely offline on Android & iOS.',
+        imageUrl: '/images/daycare-tracker-feature.png',
+        projectUrl: '/daycare/',
+        shareMode: 'showcase',
+        feedbackPrompt: '',
+        likedBy: [],
+        likesCount: 0,
+        isPublic: true,
+        ownerId,
+        ownerHandle: 'zzninety7_studio',
+        createdAt: now
+      }
+    ],
+    blogPosts: [
+      {
+        id: 'blog-welcome-chat',
+        title: 'Welcome to the zzninety7.com Community — Introduce Yourself & Chat',
+        topic: 'General Chat',
+        body:
+          'Welcome to the open community board for zzninety7.com! Claim your own @handle to share what you have been building, designing, or photographing.\n\nUse this thread to say hello, drop links to projects you are working on, suggest improvements for the site, or chat about anything related to graphic design, apps, and creative tools.',
+        projectTag: 'zzninety7.com',
+        likedBy: [],
+        likesCount: 0,
+        isPublic: true,
+        authorId: ownerId,
+        authorHandle: 'zzninety7_studio',
+        createdAt: now
+      },
+      {
+        id: 'blog-daycare-tracker-ideas',
+        title: 'Daycare Tracker v1.0.0 — Feedback, Tips & Feature Ideas',
+        topic: 'Daycare Tracker',
+        body:
+          'Daycare Tracker is now live right here at /daycare/ as an installable PWA along with a direct Android APK download.\n\nIf you have tried tracking attendance, pay periods, or exporting CSV tax invoices, drop your thoughts below! What features or quality-of-life improvements would make v1.1 even more useful for parents and caregivers?',
+        projectTag: 'Daycare Tracker',
+        likedBy: [],
+        likesCount: 0,
+        isPublic: true,
+        authorId: ownerId,
+        authorHandle: 'zzninety7_studio',
+        createdAt: now
+      }
+    ]
+  };
+}
+

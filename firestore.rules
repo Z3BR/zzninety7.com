@@ -1,43 +1,43 @@
 rules_version = '2';
 
-// Assumed Data Model (zzninety7.com Personal Portfolio, Graphic Design, Apps & Photography):
-// - siteProfile/main: brandName (string <= 60, required), headline (string <= 140, required),
-//     subheadline (string <= 500, required), aboutBio (string <= 2000, required),
-//     location (string <= 100, required), availability (string <= 120, required),
-//     contactEmail (string <= 120, optional intentionally public studio contact email),
-//     githubUrl (string <= 300, optional URL), instagramUrl (string <= 300, optional URL),
-//     heroImageUrl (string <= 750000, optional image path/URL/data URI),
-//     heroCaption (string <= 140, optional), ownerId (string <= 128, required, immutable),
-//     updatedAt (string <= 40, required)
-// - projects/{projectId}: title (string <= 120, req), category (string <= 50, req),
-//     year (string <= 20, req), summary (string <= 600, req), details (string <= 2000, opt),
-//     imageUrl (string <= 750000, req), projectUrl (string <= 400, opt), tags (string <= 200, opt),
-//     featured (bool, opt), isPublic (bool, req), order (number, opt),
-//     ownerId (string <= 128, req, immutable), createdAt (string <= 40, req, immutable)
-// - designs/{designId}: title (string <= 120, req), discipline (string <= 50, req),
-//     year (string <= 20, req), medium (string <= 140, opt), dimensions (string <= 80, opt),
-//     notes (string <= 1500, opt), imageUrl (string <= 750000, req), aspect (string <= 20, opt),
-//     isPublic (bool, req), order (number, opt), ownerId (string <= 128, req, immutable),
-//     createdAt (string <= 40, req, immutable)
-// - apps/{appId}: name (string <= 100, req), tagline (string <= 220, req),
-//     description (string <= 2000, opt), version (string <= 32, req), platform (string <= 80, req),
-//     fileSize (string <= 32, opt), releaseDate (string <= 40, opt), downloadUrl (string <= 500, req),
-//     sourceUrl (string <= 500, opt), releaseNotes (string <= 2000, opt), sha256 (string <= 128, opt),
-//     downloads (number >= 0, req; == 0 on create, immutable on client update; incremented server-side via Admin SDK),
-//     isPublic (bool, req), order (number, opt), ownerId (string <= 128, req, immutable),
-//     createdAt (string <= 40, req, immutable)
-// - photos/{photoId}: title (string <= 120, req), location (string <= 120, opt),
-//     camera (string <= 120, opt), capturedDate (string <= 40, opt), series (string <= 60, opt),
-//     caption (string <= 600, opt), imageUrl (string <= 750000, req), isPublic (bool, req),
-//     order (number, opt), ownerId (string <= 128, req, immutable), createdAt (string <= 40, req, immutable)
+// Assumed Data Model (zzninety7.com Portfolio + Community Showcase & Blog):
+// - siteProfile/main: public editorial profile; owner-only writes (one-time handoff from 'zzninety7-studio').
+// - projects, designs, apps, photos: owner-managed showcase collections; public read when isPublic == true.
+// - members/{uid}: PII-free community member profile -> uid (immutable == uid), handle (^[a-z0-9_]{3,24}$, immutable),
+//     displayName (1..60), bio (0..300 opt), createdAt (1..40 immutable).
+// - handles/{handle}: atomic uniqueness lock -> uid (== auth.uid), handle (== doc id), createdAt (1..40).
+// - communityWorks/{workId}: member-shared creation -> title (1..120), category (1..50), summary (1..1500),
+//     imageUrl (valid image <= 750000), projectUrl (opt safe link <= 400), shareMode ('showcase'|'feedback'),
+//     feedbackPrompt (0..300 opt), likedBy (list <= 500 unique UIDs), likesCount (number >= 0), isPublic (bool),
+//     ownerId (immutable == auth.uid), ownerHandle (immutable == members/{uid}.handle), createdAt (immutable).
+// - communityWorks/{workId}/tips/{tipId}: kind ('Tip'|'Trick'|'Advice'|'Encouragement'), body (1..1500),
+//     authorId (== auth.uid), authorHandle (== members/{uid}.handle), createdAt. Only creatable when parent shareMode == 'feedback'.
+// - blogPosts/{postId}: title (1..140), topic (enum), body (1..5000), projectTag (0..80 opt),
+//     likedBy (list <= 500 unique UIDs), likesCount (number >= 0), isPublic (bool),
+//     authorId (immutable == auth.uid), authorHandle (immutable == members/{uid}.handle), createdAt (immutable).
+// - blogPosts/{postId}/comments/{commentId}: body (1..1500), authorId (== auth.uid),
+//     authorHandle (== members/{uid}.handle), createdAt.
 //
 // Access Matrix:
-// - siteProfile/main -> get: public (explicitly requested public personal website profile);
-//     list: denied; create/update: site owner only (verified email zzninety7@gmail.com); delete: denied.
-// - projects, designs, apps, photos -> get/list: public when resource.data.isPublic == true,
-//     or site owner (verified email zzninety7@gmail.com) for drafts/all items;
-//     create/update/delete: site owner only (verified email zzninety7@gmail.com).
-// - All other paths -> denied by default.
+// - siteProfile/main -> get: public; list/delete: denied; create/update: verified owner (zzninety7@gmail.com).
+// - projects, designs, apps, photos -> get/list: public if isPublic == true or owner; writes: verified owner only.
+// - members/{uid} -> get: public (PII-free); list: denied; create: owner with paired atomic handles/{handle};
+//     update: owner (displayName, bio only); delete: admin.
+// - handles/{handle} -> get: authenticated (availability check); list/update: denied;
+//     create: authenticated with paired atomic members/{uid}; delete: admin.
+// - communityWorks -> get/list: public if isPublic == true or admin; create: registered member;
+//     update: owner/admin (content only) OR authenticated peer (likedBy + likesCount +/- 1 toggle only);
+//     delete: owner or admin.
+// - communityWorks/{workId}/tips -> get/list: public if parent isPublic == true or admin;
+//     create: registered member ONLY when parent shareMode == 'feedback'; update: denied;
+//     delete: tip author, parent creation owner, or admin.
+// - blogPosts -> get/list: public if isPublic == true or admin; create: registered member;
+//     update: author/admin (content only) OR authenticated peer (likedBy + likesCount +/- 1 toggle only);
+//     delete: author or admin.
+// - blogPosts/{postId}/comments -> get/list: public if parent isPublic == true or admin;
+//     create: registered member on public post; update: denied;
+//     delete: comment author, parent post author, or admin.
+// - All other paths (including _serverMigrations) -> denied by default.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -45,10 +45,23 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
     function isAdmin() {
       return isAuthenticated()
         && request.auth.token.email == 'zzninety7@gmail.com'
         && request.auth.token.email_verified == true;
+    }
+
+    function isRegisteredMember() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    function memberHandle() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.handle;
     }
 
     function areImmutableFieldsUnchanged(fields) {
@@ -61,6 +74,10 @@ service cloud.firestore {
 
     function isOptionalString(data, field, maxLen) {
       return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidHandle(val) {
+      return val is string && val.matches('^[a-z0-9_]{3,24}$');
     }
 
     function isValidEmail(email) {
@@ -92,6 +109,24 @@ service cloud.firestore {
           || val.matches('^http://.*')
           || val.matches('^/images/.*')
           || val.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidLikeToggle(beforeData, afterData) {
+      return (
+        !(request.auth.uid in beforeData.likedBy)
+        && afterData.likedBy.size() <= 500
+        && afterData.likedBy.size() == beforeData.likedBy.size() + 1
+        && afterData.likedBy.size() == afterData.likedBy.toSet().size()
+        && afterData.likedBy.toSet() == beforeData.likedBy.toSet().union([request.auth.uid].toSet())
+        && afterData.likesCount == beforeData.likesCount + 1
+      ) || (
+        (request.auth.uid in beforeData.likedBy)
+        && afterData.likedBy.size() == beforeData.likedBy.size() - 1
+        && afterData.likedBy.size() == afterData.likedBy.toSet().size()
+        && afterData.likedBy.toSet() == beforeData.likedBy.toSet().difference([request.auth.uid].toSet())
+        && afterData.likesCount >= 0
+        && afterData.likesCount == beforeData.likesCount - 1
+      );
     }
 
     function isValidSiteProfile(data) {
@@ -219,6 +254,98 @@ service cloud.firestore {
         && isNonEmptyString(data.createdAt, 40);
     }
 
+    function isValidMember(data) {
+      return data.keys().hasAll(['uid', 'handle', 'displayName', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'handle', 'displayName', 'bio', 'createdAt'])
+        && isNonEmptyString(data.uid, 128)
+        && isValidHandle(data.handle)
+        && isNonEmptyString(data.displayName, 60)
+        && isOptionalString(data, 'bio', 300)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidHandleDoc(data) {
+      return data.keys().hasAll(['uid', 'handle', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'handle', 'createdAt'])
+        && isNonEmptyString(data.uid, 128)
+        && isValidHandle(data.handle)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidCommunityWork(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'imageUrl', 'shareMode',
+          'likedBy', 'likesCount', 'isPublic', 'ownerId', 'ownerHandle', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'imageUrl', 'projectUrl',
+          'shareMode', 'feedbackPrompt', 'likedBy', 'likesCount',
+          'isPublic', 'ownerId', 'ownerHandle', 'createdAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && isNonEmptyString(data.category, 50)
+        && isNonEmptyString(data.summary, 1500)
+        && isValidImageSource(data.imageUrl)
+        && isOptionalSafeLink(data, 'projectUrl', 400)
+        && data.shareMode in ['showcase', 'feedback']
+        && isOptionalString(data, 'feedbackPrompt', 300)
+        && data.likedBy is list
+        && data.likedBy.size() <= 500
+        && data.likedBy.size() == data.likedBy.toSet().size()
+        && data.likesCount is number
+        && data.likesCount >= 0
+        && data.isPublic is bool
+        && isNonEmptyString(data.ownerId, 128)
+        && isValidHandle(data.ownerHandle)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidTip(data) {
+      return data.keys().hasAll(['kind', 'body', 'authorId', 'authorHandle', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'body', 'authorId', 'authorHandle', 'createdAt'])
+        && data.kind in ['Tip', 'Trick', 'Advice', 'Encouragement']
+        && isNonEmptyString(data.body, 1500)
+        && isNonEmptyString(data.authorId, 128)
+        && isValidHandle(data.authorHandle)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'title', 'topic', 'body', 'likedBy', 'likesCount',
+          'isPublic', 'authorId', 'authorHandle', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'topic', 'body', 'projectTag', 'likedBy', 'likesCount',
+          'isPublic', 'authorId', 'authorHandle', 'createdAt'
+        ])
+        && isNonEmptyString(data.title, 140)
+        && data.topic in [
+          'General Chat', 'Site Feedback', 'Daycare Tracker',
+          'Graphic Design', 'App Ideas', 'Show & Tell'
+        ]
+        && isNonEmptyString(data.body, 5000)
+        && isOptionalString(data, 'projectTag', 80)
+        && data.likedBy is list
+        && data.likedBy.size() <= 500
+        && data.likedBy.size() == data.likedBy.toSet().size()
+        && data.likesCount is number
+        && data.likesCount >= 0
+        && data.isPublic is bool
+        && isNonEmptyString(data.authorId, 128)
+        && isValidHandle(data.authorHandle)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['body', 'authorId', 'authorHandle', 'createdAt'])
+        && data.keys().hasOnly(['body', 'authorId', 'authorHandle', 'createdAt'])
+        && isNonEmptyString(data.body, 1500)
+        && isNonEmptyString(data.authorId, 128)
+        && isValidHandle(data.authorHandle)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
     match /siteProfile/main {
       allow get: if true;
       allow list: if false;
@@ -280,6 +407,116 @@ service cloud.firestore {
         && isValidPhoto(request.resource.data)
         && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
       allow delete: if isAdmin();
+    }
+
+    match /members/{uid} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && isValidMember(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle))
+        && getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid;
+      allow update: if isOwner(uid)
+        && isValidMember(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'handle', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /handles/{handle} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle == handle
+        && isValidHandleDoc(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/members/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.handle == handle;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /communityWorks/{workId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isRegisteredMember()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerHandle == memberHandle()
+        && request.resource.data.likedBy == []
+        && request.resource.data.likesCount == 0
+        && request.resource.data.isPublic == true
+        && isValidCommunityWork(request.resource.data);
+      allow update: if isAuthenticated()
+        && isValidCommunityWork(request.resource.data)
+        && (
+          ((isOwner(resource.data.ownerId) || isAdmin())
+            && areImmutableFieldsUnchanged(['ownerId', 'ownerHandle', 'createdAt', 'likedBy', 'likesCount']))
+          || (request.auth.uid != resource.data.ownerId
+            && resource.data.get('isPublic', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
+            && isValidLikeToggle(resource.data, request.resource.data))
+        );
+      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+
+      match /tips/{tipId} {
+        allow get, list: if isAdmin()
+          || (exists(/databases/$(database)/documents/communityWorks/$(workId))
+            && get(/databases/$(database)/documents/communityWorks/$(workId)).data.get('isPublic', false) == true);
+        allow create: if isRegisteredMember()
+          && exists(/databases/$(database)/documents/communityWorks/$(workId))
+          && get(/databases/$(database)/documents/communityWorks/$(workId)).data.get('isPublic', false) == true
+          && get(/databases/$(database)/documents/communityWorks/$(workId)).data.get('shareMode', '') == 'feedback'
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.authorHandle == memberHandle()
+          && isValidTip(request.resource.data);
+        allow update: if false;
+        allow delete: if isOwner(resource.data.authorId)
+          || isAdmin()
+          || (isAuthenticated()
+            && exists(/databases/$(database)/documents/communityWorks/$(workId))
+            && get(/databases/$(database)/documents/communityWorks/$(workId)).data.ownerId == request.auth.uid);
+      }
+    }
+
+    match /blogPosts/{postId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isRegisteredMember()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorHandle == memberHandle()
+        && request.resource.data.likedBy == []
+        && request.resource.data.likesCount == 0
+        && request.resource.data.isPublic == true
+        && isValidBlogPost(request.resource.data);
+      allow update: if isAuthenticated()
+        && isValidBlogPost(request.resource.data)
+        && (
+          ((isOwner(resource.data.authorId) || isAdmin())
+            && areImmutableFieldsUnchanged(['authorId', 'authorHandle', 'createdAt', 'likedBy', 'likesCount']))
+          || (request.auth.uid != resource.data.authorId
+            && resource.data.get('isPublic', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
+            && isValidLikeToggle(resource.data, request.resource.data))
+        );
+      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+
+      match /comments/{commentId} {
+        allow get, list: if isAdmin()
+          || (exists(/databases/$(database)/documents/blogPosts/$(postId))
+            && get(/databases/$(database)/documents/blogPosts/$(postId)).data.get('isPublic', false) == true);
+        allow create: if isRegisteredMember()
+          && exists(/databases/$(database)/documents/blogPosts/$(postId))
+          && get(/databases/$(database)/documents/blogPosts/$(postId)).data.get('isPublic', false) == true
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.authorHandle == memberHandle()
+          && isValidComment(request.resource.data);
+        allow update: if false;
+        allow delete: if isOwner(resource.data.authorId)
+          || isAdmin()
+          || (isAuthenticated()
+            && exists(/databases/$(database)/documents/blogPosts/$(postId))
+            && get(/databases/$(database)/documents/blogPosts/$(postId)).data.authorId == request.auth.uid);
+      }
     }
 
     match /{document=**} {

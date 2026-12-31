@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { buildStarterSeed, OWNER_EMAIL } from './src/seedData.js';
+import { buildStarterSeed, buildCommunityStarterSeed, OWNER_EMAIL } from './src/seedData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -265,6 +265,36 @@ async function syncDaycareTrackerOnce() {
   }
 }
 
+async function syncCommunityStarterOnce() {
+  if (!adminDb) return;
+  try {
+    const markerRef = adminDb.collection('_serverMigrations').doc('community-v1');
+    if ((await markerRef.get()).exists) return;
+
+    const seed = buildCommunityStarterSeed('zzninety7-studio');
+    const batch = adminDb.batch();
+    for (const item of seed.communityWorks) {
+      const { id, ...data } = item;
+      const ref = adminDb.collection('communityWorks').doc(id);
+      if (!(await ref.get()).exists) {
+        batch.set(ref, data);
+      }
+    }
+    for (const post of seed.blogPosts) {
+      const { id, ...data } = post;
+      const ref = adminDb.collection('blogPosts').doc(id);
+      if (!(await ref.get()).exists) {
+        batch.set(ref, data);
+      }
+    }
+    batch.set(markerRef, { appliedAt: new Date().toISOString() });
+    await batch.commit();
+    console.log('[zzninety7] Synced starter Community Showcase & Blog posts into Firestore.');
+  } catch (err) {
+    console.warn('[zzninety7] Community starter migration skipped:', err.message);
+  }
+}
+
 const distDir = path.join(__dirname, 'dist');
 app.use(
   '/assets',
@@ -295,6 +325,7 @@ app.listen(port, host, () => {
   if (process.env.K_SERVICE) {
     seedFirestoreIfEmpty()
       .then(() => syncDaycareTrackerOnce())
+      .then(() => syncCommunityStarterOnce())
       .catch(() => {});
   }
 });
