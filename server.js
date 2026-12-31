@@ -179,8 +179,11 @@ async function seedFirestoreIfEmpty(ownerUid = 'zzninety7-studio', force = false
 }
 
 // Serve Daycare Tracker installable PWA, Android APK, and privacy policy at /daycare/
-app.get('/daycare', (_req, res) => {
-  res.redirect(301, '/daycare/');
+app.use((req, res, next) => {
+  if (req.path === '/daycare') {
+    return res.redirect(301, '/daycare/');
+  }
+  return next();
 });
 
 app.use(
