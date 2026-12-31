@@ -68,6 +68,7 @@
           <span id="owner-ribbon-text">Studio Mode active</span>
         </div>
         <div class="owner-ribbon-controls">
+          <button type="button" class="btn-compact" data-studio-tab="stats">Visits &amp; Stats</button>
           <button type="button" class="btn-compact" data-studio-tab="photo">+ Add Photo</button>
           <button type="button" class="btn-compact" data-studio-tab="design">+ Add Design</button>
           <button type="button" class="btn-compact" data-studio-tab="app">+ Add App</button>
@@ -856,12 +857,15 @@
         <!-- Authenticated Owner View -->
         <div id="studio-editor-view" class="studio-editor-view" hidden>
           <div class="studio-tabs" role="tablist" aria-label="Studio content types">
+            <button type="button" class="studio-tab" role="tab" data-tab="stats" aria-selected="false">Visits &amp; Stats</button>
             <button type="button" class="studio-tab" role="tab" data-tab="photo" aria-selected="true">Photo</button>
             <button type="button" class="studio-tab" role="tab" data-tab="design" aria-selected="false">Graphic Design</button>
             <button type="button" class="studio-tab" role="tab" data-tab="app" aria-selected="false">Application</button>
             <button type="button" class="studio-tab" role="tab" data-tab="project" aria-selected="false">Selected Work</button>
             <button type="button" class="studio-tab" role="tab" data-tab="profile" aria-selected="false">Site Bio</button>
           </div>
+
+          <div id="studio-stats-view" class="stats-panel" hidden></div>
 
           <form id="studio-form" class="studio-form" novalidate>
             <input type="hidden" id="edit-item-id" name="editId" value="" />

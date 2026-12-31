@@ -29,18 +29,99 @@ try {
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
-// Simple per-IP rate limit map for download counter endpoint
+// Simple per-IP rate limit map for download counter & analytics endpoints
 const downloadRateLimit = new Map();
-function isRateLimited(ip, appId) {
-  const key = `${ip}:${appId}`;
+function isRateLimited(ip, keyId, windowMs = 5000) {
+  const key = `${ip}:${keyId}`;
   const now = Date.now();
   const prev = downloadRateLimit.get(key) || 0;
-  if (now - prev < 5000) return true;
+  if (now - prev < windowMs) return true;
   downloadRateLimit.set(key, now);
   if (downloadRateLimit.size > 5000) {
     downloadRateLimit.clear();
   }
   return false;
+}
+
+const BOT_UA_REGEX = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|headless|lighthouse|uptime|healthcheck|curl|wget|python-requests/i;
+const VALID_SECTIONS = new Set([
+  'all',
+  'daycare-featured',
+  'work',
+  'community',
+  'blog',
+  'design',
+  'apps',
+  'photos',
+  'about'
+]);
+
+function isLikelyBot(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  return !ua || BOT_UA_REGEX.test(ua);
+}
+
+function getClientIp(req) {
+  return req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.ip || 'unknown';
+}
+
+function getUtcDateKey(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
+function sanitizeReferrerHost(raw) {
+  const str = String(raw || '').trim();
+  if (!str) return '';
+  try {
+    const u = new URL(str);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (!host || host === 'zzninety7.com' || host.endsWith('.run.app')) return '';
+    return host.replace(/[^a-z0-9.-]/g, '').slice(0, 64);
+  } catch {
+    return '';
+  }
+}
+
+async function recordSiteStat({ type, section = '', referrer = '' }) {
+  if (!adminDb) return;
+  try {
+    const dayKey = getUtcDateKey();
+    const summaryRef = adminDb.collection('_siteStats').doc('summary');
+    const dayRef = adminDb.collection('_siteStatsDays').doc(dayKey);
+    const summaryUpdate = { updatedAt: new Date().toISOString() };
+    const dayUpdate = { date: dayKey, updatedAt: new Date().toISOString() };
+
+    if (type === 'visit') {
+      summaryUpdate.totalVisits = FieldValue.increment(1);
+      dayUpdate.visits = FieldValue.increment(1);
+      const refHost = sanitizeReferrerHost(referrer);
+      if (refHost) {
+        const safeRefKey = refHost.replaceAll('.', '_');
+        summaryUpdate[`referrers.${safeRefKey}`] = FieldValue.increment(1);
+      }
+      if (VALID_SECTIONS.has(section)) {
+        summaryUpdate[`sections.${section}`] = FieldValue.increment(1);
+      }
+    } else if (type === 'section' && VALID_SECTIONS.has(section)) {
+      summaryUpdate[`sections.${section}`] = FieldValue.increment(1);
+      dayUpdate.sectionViews = FieldValue.increment(1);
+    } else if (type === 'daycare_open') {
+      summaryUpdate.daycareOpens = FieldValue.increment(1);
+      dayUpdate.daycareOpens = FieldValue.increment(1);
+    } else if (type === 'apk_download') {
+      summaryUpdate.apkDownloads = FieldValue.increment(1);
+      dayUpdate.apkDownloads = FieldValue.increment(1);
+    } else {
+      return;
+    }
+
+    const batch = adminDb.batch();
+    batch.set(summaryRef, summaryUpdate, { merge: true });
+    batch.set(dayRef, dayUpdate, { merge: true });
+    await batch.commit();
+  } catch (err) {
+    console.warn('[zzninety7] Stat tracking skipped:', err.message);
+  }
 }
 
 // Force attachment download headers for packaged app downloads
@@ -68,6 +149,122 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', site: 'www.zzninety7.com' });
 });
 
+// Privacy-friendly visit & section view beacon (no cookies, no IP storage)
+app.post('/api/track', async (req, res) => {
+  if (isLikelyBot(req)) {
+    return res.status(204).end();
+  }
+  const type = String(req.body?.type || '').trim();
+  const section = String(req.body?.section || '').trim();
+  const referrer = String(req.body?.referrer || '').trim();
+  const ip = getClientIp(req);
+
+  if (type === 'visit') {
+    if (!isRateLimited(ip, 'visit', 30000)) {
+      recordSiteStat({ type: 'visit', section, referrer }).catch(() => {});
+    }
+    return res.status(204).end();
+  }
+  if (type === 'section' && VALID_SECTIONS.has(section)) {
+    if (!isRateLimited(ip, `sec:${section}`, 3000)) {
+      recordSiteStat({ type: 'section', section }).catch(() => {});
+    }
+    return res.status(204).end();
+  }
+  return res.status(400).json({ error: 'Invalid tracking event' });
+});
+
+// Owner-only private analytics endpoint (verifies Firebase ID token + verified owner email)
+app.get('/api/stats', async (req, res) => {
+  if (!adminDb || !adminAuth) {
+    return res.status(503).json({ error: 'Stats service unavailable' });
+  }
+  const authHeader = req.headers.authorization || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) {
+    return res.status(401).json({ error: 'Missing authorization token' });
+  }
+  try {
+    const decoded = await adminAuth.verifyIdToken(match[1]);
+    if (!decoded.email_verified || decoded.email !== OWNER_EMAIL) {
+      return res.status(403).json({ error: 'Owner permissions required' });
+    }
+
+    const last14Keys = [];
+    const now = new Date();
+    for (let i = 13; i >= 0; i -= 1) {
+      const d = new Date(now.getTime() - i * 86400000);
+      last14Keys.push(getUtcDateKey(d));
+    }
+
+    const [
+      summarySnap,
+      daySnaps,
+      membersCountSnap,
+      worksCountSnap,
+      blogCountSnap,
+      appsSnap
+    ] = await Promise.all([
+      adminDb.collection('_siteStats').doc('summary').get(),
+      Promise.all(last14Keys.map((k) => adminDb.collection('_siteStatsDays').doc(k).get())),
+      adminDb.collection('members').count().get(),
+      adminDb.collection('communityWorks').count().get(),
+      adminDb.collection('blogPosts').count().get(),
+      adminDb.collection('apps').get()
+    ]);
+
+    const summary = summarySnap.exists ? summarySnap.data() : {};
+    const days = last14Keys.map((dateKey, idx) => {
+      const d = daySnaps[idx].exists ? daySnaps[idx].data() : {};
+      return {
+        date: dateKey,
+        visits: Number(d.visits || 0),
+        daycareOpens: Number(d.daycareOpens || 0),
+        apkDownloads: Number(d.apkDownloads || 0)
+      };
+    });
+
+    const todayVisits = days[days.length - 1]?.visits || 0;
+    const last7Visits = days.slice(-7).reduce((sum, d) => sum + d.visits, 0);
+    const totalAppDownloads = appsSnap.docs.reduce(
+      (sum, docSnap) => sum + Number(docSnap.data()?.downloads || 0),
+      0
+    );
+
+    const sectionsRaw = summary.sections || {};
+    const sections = Object.entries(sectionsRaw)
+      .map(([name, count]) => ({ name, count: Number(count || 0) }))
+      .sort((a, b) => b.count - a.count);
+
+    const referrersRaw = summary.referrers || {};
+    const referrers = Object.entries(referrersRaw)
+      .map(([key, count]) => ({ host: key.replaceAll('_', '.'), count: Number(count || 0) }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    return res.json({
+      totals: {
+        visits: Number(summary.totalVisits || 0),
+        todayVisits,
+        last7Visits,
+        daycareOpens: Number(summary.daycareOpens || 0),
+        apkDownloads: Number(summary.apkDownloads || 0),
+        appCatalogDownloads: totalAppDownloads,
+        members: membersCountSnap.data().count,
+        communityWorks: worksCountSnap.data().count,
+        blogPosts: blogCountSnap.data().count
+      },
+      days,
+      sections,
+      referrers,
+      generatedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('[zzninety7] Stats fetch failed:', err.message);
+    return res.status(401).json({ error: 'Could not verify owner session' });
+  }
+});
+
 // Increment public app download counter safely server-side
 app.post('/api/apps/:id/download', async (req, res) => {
   const appId = String(req.params.id || '').trim();
@@ -77,7 +274,7 @@ app.post('/api/apps/:id/download', async (req, res) => {
   if (!adminDb) {
     return res.status(503).json({ error: 'Download counter temporarily unavailable' });
   }
-  const ip = req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.ip || 'unknown';
+  const ip = getClientIp(req);
   if (isRateLimited(ip, appId)) {
     return res.status(429).json({ error: 'Please wait a moment before downloading again' });
   }
@@ -182,6 +379,14 @@ async function seedFirestoreIfEmpty(ownerUid = 'zzninety7-studio', force = false
 app.use((req, res, next) => {
   if (req.path === '/daycare') {
     return res.redirect(301, '/daycare/');
+  }
+  if (req.method === 'GET' && !isLikelyBot(req)) {
+    const ip = getClientIp(req);
+    if ((req.path === '/daycare/' || req.path === '/daycare/index.html') && !isRateLimited(ip, 'daycare_open', 30000)) {
+      recordSiteStat({ type: 'daycare_open' }).catch(() => {});
+    } else if (req.path.startsWith('/daycare/downloads/') && req.path.endsWith('.apk') && !isRateLimited(ip, 'apk_dl', 15000)) {
+      recordSiteStat({ type: 'apk_download' }).catch(() => {});
+    }
   }
   return next();
 });

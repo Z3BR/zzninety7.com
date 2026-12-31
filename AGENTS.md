@@ -11,7 +11,7 @@ description: Project-specific visual, routing, caching, Firestore, and deploymen
   - Domain: `www.zzninety7.com` (registered on Namecheap)
   - GitHub: `Z3BR/zzninety7.com` (related app repo: `Z3BR/daycare-tracker-app`)
   - Support link: `https://ko-fi.com/zzninety7`
-  - Cloud Run service: `zzninety7-studio` (project `lyrical-insight-z61wv`, region `us-west2`, Firestore DB `zzninety7-db`)
+  - Cloud Run service: `zzninety7-studio` (project `lyrical-insight-z61wv`, region `us-west1` with `www.zzninety7.com` & `zzninety7.com` mapped; Firestore DB `zzninety7-db` in `us-west2`)
 
 ## Express Caching & Subpath Routing (`server.js`)
 - **Never cache `index.html`:** Serve Vite's content-hashed `/assets/*` with `maxAge: '7d', immutable: true`, mount `dist/` with `{ index: false, maxAge: 0 }`, and send `Cache-Control: no-cache, no-store, must-revalidate`, `Pragma: no-cache`, and `Expires: 0` on `index.html` so CSS/UI redeploys appear immediately.

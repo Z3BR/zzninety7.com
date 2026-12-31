@@ -1,5 +1,6 @@
 import {
   OWNER_EMAIL,
+  auth,
   ensureLocalhostOrigin,
   getStandaloneUrl,
   isEmbeddedPreview,
@@ -91,6 +92,7 @@ const el = {
   googleSigninBtn: document.getElementById('google-signin-btn'),
   openStandaloneLink: document.getElementById('open-standalone-link'),
   studioEditorView: document.getElementById('studio-editor-view'),
+  studioStatsView: document.getElementById('studio-stats-view'),
   studioForm: document.getElementById('studio-form'),
   studioFormFields: document.getElementById('studio-form-fields'),
   studioFormFeedback: document.getElementById('studio-form-feedback'),
@@ -608,6 +610,149 @@ function openAppDetail(id) {
   el.detailDialog.showModal();
 }
 
+const SECTION_LABELS = {
+  all: 'Home (All)',
+  'daycare-featured': 'Daycare Tracker',
+  work: 'Selected Work',
+  community: 'Community Showcase',
+  blog: 'Blog & Chat',
+  design: 'Graphic Design',
+  apps: 'Apps & Downloads',
+  photos: 'Photography',
+  about: 'About & Contact'
+};
+
+function sendVisitBeacon(type, section = 'all') {
+  try {
+    const payload = { type, section };
+    if (type === 'visit' && document.referrer) {
+      payload.referrer = document.referrer;
+    }
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch {
+    // Non-blocking analytics beacon
+  }
+}
+
+async function renderStudioStats() {
+  if (!state.isOwner || !auth.currentUser) return;
+  el.studioStatsView.innerHTML = '<p class="mono-meta">Loading site visits &amp; stats...</p>';
+  try {
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch('/api/stats', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not load visits right now.');
+    }
+
+    const t = data.totals || {};
+    const days = Array.isArray(data.days) ? data.days : [];
+    const maxVisits = Math.max(1, ...days.map((d) => d.visits || 0));
+    const sections = Array.isArray(data.sections) ? data.sections : [];
+    const referrers = Array.isArray(data.referrers) ? data.referrers : [];
+
+    el.studioStatsView.innerHTML = `
+      <div class="stats-topbar">
+        <span class="mono-meta">Private owner analytics &middot; Zero cookies &middot; Bots filtered</span>
+        <button type="button" class="btn-micro" id="refresh-stats-btn">Refresh</button>
+      </div>
+
+      <div class="stats-kpi-grid">
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">Total Visits</span>
+          <strong class="stats-kpi-value">${Number(t.visits || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">Today (UTC)</span>
+          <strong class="stats-kpi-value">${Number(t.todayVisits || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">Last 7 Days</span>
+          <strong class="stats-kpi-value">${Number(t.last7Visits || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">/daycare/ Opens</span>
+          <strong class="stats-kpi-value">${Number(t.daycareOpens || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">APK Downloads</span>
+          <strong class="stats-kpi-value">${Number(t.apkDownloads || 0).toLocaleString()}</strong>
+        </div>
+        <div class="stats-kpi">
+          <span class="stats-kpi-label">Members</span>
+          <strong class="stats-kpi-value">${Number(t.members || 0).toLocaleString()}</strong>
+        </div>
+      </div>
+
+      <div class="stats-section-box">
+        <h3 class="thread-subheading">Daily Visits (Last 14 Days)</h3>
+        <div class="stats-chart" role="list" aria-label="Daily site visits over the last 14 days">
+          ${days
+            .map((d) => {
+              const pct = Math.round(((d.visits || 0) / maxVisits) * 100);
+              const shortDate = d.date.slice(5);
+              return `
+                <div class="stats-bar-col" role="listitem" title="${escapeHtml(d.date)}: ${d.visits} visits, ${d.daycareOpens} /daycare/ opens, ${d.apkDownloads} APK downloads">
+                  <span class="stats-bar-num">${d.visits}</span>
+                  <div class="stats-bar-track">
+                    <div class="stats-bar-fill" style="height: ${Math.max(pct, d.visits > 0 ? 8 : 2)}%"></div>
+                  </div>
+                  <span class="stats-bar-date">${escapeHtml(shortDate)}</span>
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div class="stats-split">
+        <div class="stats-section-box">
+          <h3 class="thread-subheading">Top Areas Visited</h3>
+          ${
+            sections.length
+              ? `<ul class="stats-list">${sections
+                  .map(
+                    (s) =>
+                      `<li><span>${escapeHtml(SECTION_LABELS[s.name] || s.name)}</span><strong>${s.count.toLocaleString()}</strong></li>`
+                  )
+                  .join('')}</ul>`
+              : '<p class="mono-meta">Section views will appear here as visitors browse.</p>'
+          }
+        </div>
+
+        <div class="stats-section-box">
+          <h3 class="thread-subheading">Referrers &amp; Community</h3>
+          <ul class="stats-list">
+            <li><span>Community Creations</span><strong>${Number(t.communityWorks || 0).toLocaleString()}</strong></li>
+            <li><span>Blog Discussions</span><strong>${Number(t.blogPosts || 0).toLocaleString()}</strong></li>
+            <li><span>Catalog App Downloads</span><strong>${Number(t.appCatalogDownloads || 0).toLocaleString()}</strong></li>
+          </ul>
+          ${
+            referrers.length
+              ? `<h4 class="stats-sublabel">External Referrers</h4>
+                 <ul class="stats-list">${referrers
+                   .map((r) => `<li><span>${escapeHtml(r.host)}</span><strong>${r.count.toLocaleString()}</strong></li>`)
+                   .join('')}</ul>`
+              : '<p class="mono-meta" style="margin-top:0.75rem;">No external referrers logged yet.</p>'
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById('refresh-stats-btn')?.addEventListener('click', () => {
+      renderStudioStats();
+    });
+  } catch (err) {
+    el.studioStatsView.innerHTML = `<p class="form-feedback">${escapeHtml(err.message)}</p>`;
+  }
+}
+
 // Studio Form Rendering
 function renderStudioFields(tab, existing = null) {
   state.studioTab = tab;
@@ -618,6 +763,17 @@ function renderStudioFields(tab, existing = null) {
   document.querySelectorAll('.studio-tab').forEach((btn) => {
     btn.setAttribute('aria-selected', btn.dataset.tab === tab ? 'true' : 'false');
   });
+
+  if (tab === 'stats') {
+    el.studioTitle.textContent = 'Visits & Site Stats';
+    el.studioForm.hidden = true;
+    el.studioStatsView.hidden = false;
+    renderStudioStats();
+    return;
+  }
+
+  el.studioStatsView.hidden = true;
+  el.studioForm.hidden = false;
 
   const isEdit = Boolean(existing && tab !== 'profile');
   el.studioTitle.textContent =
@@ -1308,7 +1464,9 @@ function initSectionMenuBar() {
     const link = event.target.closest('a[data-area-link]');
     if (link) {
       event.preventDefault();
-      setActiveArea(link.dataset.areaLink, true, true);
+      const nextArea = link.dataset.areaLink;
+      setActiveArea(nextArea, true, true);
+      sendVisitBeacon('section', nextArea);
       return;
     }
 
@@ -1322,6 +1480,7 @@ function initSectionMenuBar() {
       } else if (validAreas.has(target)) {
         event.preventDefault();
         setActiveArea(target, true, true);
+        sendVisitBeacon('section', target);
       }
     }
   });
@@ -1344,10 +1503,16 @@ function initSectionMenuBar() {
   });
 
   const initialHash = window.location.hash.replace(/^#/, '');
-  if (validAreas.has(initialHash) && initialHash !== 'all') {
-    setActiveArea(initialHash, false, false);
-  } else {
-    setActiveArea('all', false, false);
+  const initialArea = validAreas.has(initialHash) && initialHash !== 'all' ? initialHash : 'all';
+  setActiveArea(initialArea, false, false);
+
+  try {
+    if (!sessionStorage.getItem('zz97_visited')) {
+      sessionStorage.setItem('zz97_visited', '1');
+      sendVisitBeacon('visit', initialArea);
+    }
+  } catch {
+    sendVisitBeacon('visit', initialArea);
   }
 }
 
