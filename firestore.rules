@@ -1,0 +1,289 @@
+rules_version = '2';
+
+// Assumed Data Model (zzninety7.com Personal Portfolio, Graphic Design, Apps & Photography):
+// - siteProfile/main: brandName (string <= 60, required), headline (string <= 140, required),
+//     subheadline (string <= 500, required), aboutBio (string <= 2000, required),
+//     location (string <= 100, required), availability (string <= 120, required),
+//     contactEmail (string <= 120, optional intentionally public studio contact email),
+//     githubUrl (string <= 300, optional URL), instagramUrl (string <= 300, optional URL),
+//     heroImageUrl (string <= 750000, optional image path/URL/data URI),
+//     heroCaption (string <= 140, optional), ownerId (string <= 128, required, immutable),
+//     updatedAt (string <= 40, required)
+// - projects/{projectId}: title (string <= 120, req), category (string <= 50, req),
+//     year (string <= 20, req), summary (string <= 600, req), details (string <= 2000, opt),
+//     imageUrl (string <= 750000, req), projectUrl (string <= 400, opt), tags (string <= 200, opt),
+//     featured (bool, opt), isPublic (bool, req), order (number, opt),
+//     ownerId (string <= 128, req, immutable), createdAt (string <= 40, req, immutable)
+// - designs/{designId}: title (string <= 120, req), discipline (string <= 50, req),
+//     year (string <= 20, req), medium (string <= 140, opt), dimensions (string <= 80, opt),
+//     notes (string <= 1500, opt), imageUrl (string <= 750000, req), aspect (string <= 20, opt),
+//     isPublic (bool, req), order (number, opt), ownerId (string <= 128, req, immutable),
+//     createdAt (string <= 40, req, immutable)
+// - apps/{appId}: name (string <= 100, req), tagline (string <= 220, req),
+//     description (string <= 2000, opt), version (string <= 32, req), platform (string <= 80, req),
+//     fileSize (string <= 32, opt), releaseDate (string <= 40, opt), downloadUrl (string <= 500, req),
+//     sourceUrl (string <= 500, opt), releaseNotes (string <= 2000, opt), sha256 (string <= 128, opt),
+//     downloads (number >= 0, req; == 0 on create, immutable on client update; incremented server-side via Admin SDK),
+//     isPublic (bool, req), order (number, opt), ownerId (string <= 128, req, immutable),
+//     createdAt (string <= 40, req, immutable)
+// - photos/{photoId}: title (string <= 120, req), location (string <= 120, opt),
+//     camera (string <= 120, opt), capturedDate (string <= 40, opt), series (string <= 60, opt),
+//     caption (string <= 600, opt), imageUrl (string <= 750000, req), isPublic (bool, req),
+//     order (number, opt), ownerId (string <= 128, req, immutable), createdAt (string <= 40, req, immutable)
+//
+// Access Matrix:
+// - siteProfile/main -> get: public (explicitly requested public personal website profile);
+//     list: denied; create/update: site owner only (verified email zzninety7@gmail.com); delete: denied.
+// - projects, designs, apps, photos -> get/list: public when resource.data.isPublic == true,
+//     or site owner (verified email zzninety7@gmail.com) for drafts/all items;
+//     create/update/delete: site owner only (verified email zzninety7@gmail.com).
+// - All other paths -> denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'zzninety7@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 120
+        && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$');
+    }
+
+    function isValidSafeLink(val, maxLen) {
+      return val is string
+        && val.size() > 0
+        && val.size() <= maxLen
+        && (val.matches('^https://.*')
+          || val.matches('^http://.*')
+          || val.matches('^/.*')
+          || val.matches('^#.*'));
+    }
+
+    function isOptionalSafeLink(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string && (data[field] == '' || isValidSafeLink(data[field], maxLen)));
+    }
+
+    function isValidImageSource(val) {
+      return val is string
+        && val.size() > 0
+        && val.size() <= 750000
+        && (val.matches('^https://.*')
+          || val.matches('^http://.*')
+          || val.matches('^/images/.*')
+          || val.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'brandName', 'headline', 'subheadline', 'aboutBio',
+          'location', 'availability', 'ownerId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'headline', 'subheadline', 'aboutBio',
+          'location', 'availability', 'contactEmail', 'githubUrl',
+          'instagramUrl', 'heroImageUrl', 'heroCaption', 'ownerId', 'updatedAt'
+        ])
+        && isNonEmptyString(data.brandName, 60)
+        && isNonEmptyString(data.headline, 140)
+        && isNonEmptyString(data.subheadline, 500)
+        && isNonEmptyString(data.aboutBio, 2000)
+        && isNonEmptyString(data.location, 100)
+        && isNonEmptyString(data.availability, 120)
+        && (!('contactEmail' in data) || data.contactEmail == '' || isValidEmail(data.contactEmail))
+        && isOptionalSafeLink(data, 'githubUrl', 300)
+        && isOptionalSafeLink(data, 'instagramUrl', 300)
+        && (!('heroImageUrl' in data) || data.heroImageUrl == '' || isValidImageSource(data.heroImageUrl))
+        && isOptionalString(data, 'heroCaption', 140)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.updatedAt, 40);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'year', 'summary', 'imageUrl',
+          'isPublic', 'ownerId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'year', 'summary', 'details',
+          'imageUrl', 'projectUrl', 'tags', 'featured',
+          'isPublic', 'order', 'ownerId', 'createdAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && isNonEmptyString(data.category, 50)
+        && isNonEmptyString(data.year, 20)
+        && isNonEmptyString(data.summary, 600)
+        && isOptionalString(data, 'details', 2000)
+        && isValidImageSource(data.imageUrl)
+        && isOptionalSafeLink(data, 'projectUrl', 400)
+        && isOptionalString(data, 'tags', 200)
+        && (!('featured' in data) || data.featured is bool)
+        && data.isPublic is bool
+        && (!('order' in data) || data.order is number)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidDesign(data) {
+      return data.keys().hasAll([
+          'title', 'discipline', 'year', 'imageUrl',
+          'isPublic', 'ownerId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'discipline', 'year', 'medium', 'dimensions',
+          'notes', 'imageUrl', 'aspect', 'isPublic',
+          'order', 'ownerId', 'createdAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && isNonEmptyString(data.discipline, 50)
+        && isNonEmptyString(data.year, 20)
+        && isOptionalString(data, 'medium', 140)
+        && isOptionalString(data, 'dimensions', 80)
+        && isOptionalString(data, 'notes', 1500)
+        && isValidImageSource(data.imageUrl)
+        && (!('aspect' in data) || data.aspect in ['portrait', 'landscape', 'square'])
+        && data.isPublic is bool
+        && (!('order' in data) || data.order is number)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidApp(data) {
+      return data.keys().hasAll([
+          'name', 'tagline', 'version', 'platform', 'downloadUrl',
+          'downloads', 'isPublic', 'ownerId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'tagline', 'description', 'version', 'platform',
+          'fileSize', 'releaseDate', 'downloadUrl', 'sourceUrl',
+          'releaseNotes', 'sha256', 'downloads', 'isPublic',
+          'order', 'ownerId', 'createdAt'
+        ])
+        && isNonEmptyString(data.name, 100)
+        && isNonEmptyString(data.tagline, 220)
+        && isOptionalString(data, 'description', 2000)
+        && isNonEmptyString(data.version, 32)
+        && isNonEmptyString(data.platform, 80)
+        && isOptionalString(data, 'fileSize', 32)
+        && isOptionalString(data, 'releaseDate', 40)
+        && isValidSafeLink(data.downloadUrl, 500)
+        && isOptionalSafeLink(data, 'sourceUrl', 500)
+        && isOptionalString(data, 'releaseNotes', 2000)
+        && isOptionalString(data, 'sha256', 128)
+        && data.downloads is number
+        && data.downloads >= 0
+        && data.isPublic is bool
+        && (!('order' in data) || data.order is number)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll([
+          'title', 'imageUrl', 'isPublic', 'ownerId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'location', 'camera', 'capturedDate', 'series',
+          'caption', 'imageUrl', 'isPublic', 'order', 'ownerId', 'createdAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && isOptionalString(data, 'location', 120)
+        && isOptionalString(data, 'camera', 120)
+        && isOptionalString(data, 'capturedDate', 40)
+        && isOptionalString(data, 'series', 60)
+        && isOptionalString(data, 'caption', 600)
+        && isValidImageSource(data.imageUrl)
+        && data.isPublic is bool
+        && (!('order' in data) || data.order is number)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.createdAt, 40);
+    }
+
+    match /siteProfile/main {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSiteProfile(request.resource.data);
+      allow update: if isAdmin()
+        && isValidSiteProfile(request.resource.data)
+        && (areImmutableFieldsUnchanged(['ownerId'])
+          || (resource.data.ownerId == 'zzninety7-studio'
+            && request.resource.data.ownerId == request.auth.uid));
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidProject(request.resource.data);
+      allow update: if isAdmin()
+        && isValidProject(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /designs/{designId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidDesign(request.resource.data);
+      allow update: if isAdmin()
+        && isValidDesign(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /apps/{appId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.downloads == 0
+        && isValidApp(request.resource.data);
+      allow update: if isAdmin()
+        && isValidApp(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'downloads']);
+      allow delete: if isAdmin();
+    }
+
+    match /photos/{photoId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('isPublic', false) == true);
+      allow list: if isAdmin() || resource.data.isPublic == true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPhoto(request.resource.data);
+      allow update: if isAdmin()
+        && isValidPhoto(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

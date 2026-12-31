@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+.env*
+.DS_Store
+
+# VM home directory files (never commit)
+.android/
+.bash_history
+.bash_logout
+.bashrc
+.bun/
+.cache/
+.config/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.npm/
+.profile
+.ssh/
+.wget-hsts
+bun.lock

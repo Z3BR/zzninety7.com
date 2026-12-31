@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daycare" />
+  <meta id="themeColorMeta" name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <title>Daycare Tracker</title>
+  <script type="module" crossorigin src="./assets/index-DMAgh9jH.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BXQucOhz.css">
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">Saved</div>
+
+  <!-- Sticky Top Header & Summary Banner -->
+  <header class="app-header">
+    <div class="container">
+
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon">$</div>
+          <h1 class="brand-title">Daycare Tracker</h1>
+        </div>
+
+        <div class="header-actions">
+          <button id="openRatesModalBtn" type="button" class="pill-btn" aria-label="Customize Prices and Colors">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+            <span>Rates</span>
+          </button>
+
+          <button id="openCycleModalBtn" type="button" class="pill-btn" aria-label="Pay Period Settings">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span>Cycle</span>
+          </button>
+
+          <button id="openBackupModalBtn" type="button" class="icon-btn" aria-label="Backup and Export Data" title="Backup & Export">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"></path>
+            </svg>
+          </button>
+
+          <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+            <svg id="sunIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="pointer-events:none;color:#fbbf24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <svg id="moonIcon" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- View Switcher: Calendar vs Invoices -->
+      <div class="tab-switcher" role="tablist" aria-label="App Views">
+        <button id="tabCalendarBtn" type="button" role="tab" aria-selected="true" class="tab-btn active">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="pointer-events:none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span>Calendar</span>
+        </button>
+
+        <button id="tabInvoicesBtn" type="button" role="tab" aria-selected="false" class="tab-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="pointer-events:none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <span>Invoices</span>
+          <span id="invoiceCountBadge" class="tab-badge">0</span>
+        </button>
+      </div>
+
+      <!-- Sticky Summary Banner: Active Pay Period + Running Total Paid -->
+      <div class="summary-banner">
+        <div class="period-stepper">
+          <button id="prevPeriodBtn" type="button" class="stepper-arrow" aria-label="Previous Pay Period">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+
+          <div class="period-center">
+            <div id="periodTitleLabel" class="period-kicker">14-Day Pay Period</div>
+            <div id="periodRangeLabel" class="period-range">Nov 30 – Dec 13 (14d)</div>
+          </div>
+
+          <button id="nextPeriodBtn" type="button" class="stepper-arrow" aria-label="Next Pay Period">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="pointer-events:none">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="totals-split">
+          <!-- Left: Active Period Accrued -->
+          <div class="total-box">
+            <div id="periodTotalSubLabel" class="total-box-label">Period Accrued</div>
+            <div id="periodTotalDollars" class="total-box-value val-emerald">$0</div>
+            <div class="total-box-sub">
+              <span id="periodState1Pill" class="mini-chip">$75: 0</span>
+              <span id="periodState2Pill" class="mini-chip">$100: 0</span>
+              <span id="periodTotalDays" style="font-weight:700;">0d</span>
+            </div>
+          </div>
+
+          <!-- Right: Running Total Paid -->
+          <div class="total-box">
+            <div class="total-box-label">Total Paid</div>
+            <div id="headerTotalPaid" class="total-box-value val-sky">$0</div>
+            <div class="total-box-sub">
+              <span id="headerPaidDays">0d paid</span>
+              <span>•</span>
+              <span id="headerYtdPaid">YTD $0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: Monthly Calendar View                                         -->
+  <!-- ===================================================================== -->
+  <main id="calendarView" class="container main-content">
+
+    <!-- Web-only Install App & Android APK Banner (auto-hidden when installed or native) -->
+    <div id="installBanner" class="install-banner hidden" role="region" aria-label="Install Daycare Tracker App">
+      <div class="install-banner-left">
+        <img src="./icons/icon-192.png" alt="" class="install-banner-icon" width="32" height="32" />
+        <div style="min-width:0;">
+          <div class="install-banner-title">Install Daycare Tracker</div>
+          <div class="install-banner-sub">iPhone, iPad &amp; Android APK • 100% Offline</div>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button id="openInstallBannerBtn" type="button" class="install-cta-btn">Get App</button>
+        <button id="dismissInstallBannerBtn" type="button" class="install-dismiss-btn" aria-label="Dismiss install banner">✕</button>
+      </div>
+    </div>
+
+    <!-- Month Navigation -->
+    <div class="month-bar">
+      <div class="month-nav">
+        <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="Previous Month">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="pointer-events:none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h2 id="monthYearLabel" class="month-title">December 2026</h2>
+        <button id="nextMonthBtn" type="button" class="icon-btn" aria-label="Next Month">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="pointer-events:none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <button id="todayBtn" type="button" class="today-btn">Today</button>
+    </div>
+
+    <!-- Viewed Month Breakdown -->
+    <div class="month-strip">
+      <span id="viewedMonthTitle" style="font-weight:600;color:var(--text-muted)">Dec 2026:</span>
+      <div class="month-strip-items">
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <span id="viewedMonthDot1" class="dot"></span>
+          <strong id="viewedMonthState1Count">0</strong> × <span id="viewedMonthRate1Label">$75</span>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <span id="viewedMonthDot2" class="dot"></span>
+          <strong id="viewedMonthState2Count">0</strong> × <span id="viewedMonthRate2Label">$100</span>
+        </span>
+        <span id="viewedMonthTotalDollars" class="month-strip-total">$0</span>
+      </div>
+    </div>
+
+    <!-- Weekday Headers -->
+    <div class="cal-grid weekday-row">
+      <div class="weekday-label">Sun</div>
+      <div class="weekday-label">Mon</div>
+      <div class="weekday-label">Tue</div>
+      <div class="weekday-label">Wed</div>
+      <div class="weekday-label">Thu</div>
+      <div class="weekday-label">Fri</div>
+      <div class="weekday-label">Sat</div>
+    </div>
+
+    <!-- 7-Column Calendar Grid -->
+    <div id="calendarGrid" class="cal-grid" aria-label="Monthly Attendance Calendar"></div>
+
+    <!-- Tap & Hold Legend Card -->
+    <div class="legend-card">
+      <div class="legend-header">
+        <span class="legend-heading">Tap & Hold Guide</span>
+        <button id="legendEditRatesBtn" type="button" class="link-btn">Edit Rates & Colors →</button>
+      </div>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="swatch-box" style="background-color:var(--day-off-bg)"></span>
+          <span>Off: <strong>$0</strong></span>
+        </div>
+        <div class="legend-item">
+          <span id="legendState1Swatch" class="swatch-box"></span>
+          <span>1 Tap: <strong id="legendState1Price">$75</strong></span>
+        </div>
+        <div class="legend-item">
+          <span id="legendState2Swatch" class="swatch-box"></span>
+          <span>2 Taps: <strong id="legendState2Price">$100</strong></span>
+        </div>
+      </div>
+
+      <div class="legend-footer">
+        <span><strong>Touch & hold</strong> any day to log payment</span>
+        <span id="legendPeriodLabel">14d period outlined</span>
+      </div>
+    </div>
+
+    <!-- Support / Tip Card (Ko-fi — 0% platform fee, no subscriptions) -->
+    <div class="support-card" role="region" aria-label="Support Daycare Tracker">
+      <div class="support-card-text">
+        <div class="support-card-title">Love Daycare Tracker?</div>
+        <div class="support-card-sub">No ads or subscriptions • Tip $1+ to support zzninety7</div>
+      </div>
+      <a
+        data-support-link
+        href="https://ko-fi.com/zzninety7"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="support-pay-btn"
+      >
+        <span>♥</span>
+        <span>Support</span>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: Invoices & Payment Records View                               -->
+  <!-- ===================================================================== -->
+  <section id="invoicesView" class="container main-content hidden" aria-label="Invoices and Payment Records">
+
+    <div class="invoices-header-card">
+      <div class="invoices-top-row">
+        <div>
+          <div class="modal-kicker">Personal Payment Records</div>
+          <h2 style="margin:2px 0 0 0;font-size:17px;font-weight:800;">Payment Invoices</h2>
+        </div>
+        <button id="newInvoiceBtn" type="button" class="btn-primary" style="padding:8px 13px;font-size:12px;">
+          + Log Payment
+        </button>
+      </div>
+
+      <!-- Running Payment Totals -->
+      <div class="invoices-stats">
+        <div class="stat-tile">
+          <div class="stat-tile-label">All-Time Paid</div>
+          <div id="invAllTimePaid" class="stat-tile-val" style="color:var(--accent-emerald-text)">$0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">Days Paid</div>
+          <div id="invTotalDaysPaid" class="stat-tile-val">0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">Invoices</div>
+          <div id="invRecordCount" class="stat-tile-val">0</div>
+        </div>
+      </div>
+
+      <!-- Search by Date or Memo -->
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input
+            id="invoiceSearchInput"
+            type="text"
+            placeholder="Search date (e.g. 2026-12, Dec 5) or note..."
+            class="search-input"
+            aria-label="Search payment invoices by date"
+          />
+          <button id="clearSearchBtn" type="button" class="clear-search-btn hidden" aria-label="Clear search">✕</button>
+        </div>
+        <input
+          id="invoiceDateFilter"
+          type="date"
+          class="form-input"
+          style="width:auto;padding:8px 10px;font-size:12px;"
+          aria-label="Filter by exact date"
+        />
+      </div>
+    </div>
+
+    <!-- Scrollable List of Logged Payments -->
+    <div id="invoiceListContainer" class="invoice-list"></div>
+
+  </section>
+
+  <!-- Fixed Bottom Running Totals Bar -->
+  <footer class="app-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-card">
+          <div id="footerPrevMonthLabel" class="footer-label">Prev Month</div>
+          <div id="footerPrevMonthTotal" class="footer-val">$0</div>
+        </div>
+        <div class="footer-card indigo">
+          <div id="footerCurrMonthLabel" class="footer-label">Current Month</div>
+          <div id="footerCurrMonthTotal" class="footer-val">$0</div>
+        </div>
+        <div class="footer-card emerald">
+          <div id="footerYtdLabel" class="footer-label">2026 YTD</div>
+          <div id="footerYtdTotal" class="footer-val">$0</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Log / Edit Payment Modal                                     -->
+  <!-- ===================================================================== -->
+  <dialog id="paymentModal" class="app-dialog" closedby="any" aria-labelledby="paymentModalTitle">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span id="paymentModalKicker" class="modal-kicker">Payment Record</span>
+          <h1 id="paymentModalTitle" class="modal-title">Log Payment</h1>
+        </div>
+        <button id="closePaymentModalBtn" type="button" class="modal-close" aria-label="Close Payment Modal">✕</button>
+      </div>
+
+      <p id="paymentModalHint" class="modal-desc">
+        Record the payment date, number of daycare days covered, and total dollar amount paid. You can edit any field anytime.
+      </p>
+
+      <div class="form-group">
+        <label for="paymentDateInput" class="form-label">Payment Date</label>
+        <input id="paymentDateInput" type="date" class="form-input" />
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label for="paymentDaysInput" class="form-label">Number of Days</label>
+          <input id="paymentDaysInput" type="number" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 10" class="form-input" />
+        </div>
+        <div>
+          <label for="paymentAmountInput" class="form-label">Payment Amount ($)</label>
+          <input id="paymentAmountInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 850" class="form-input" autofocus />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="paymentMemoInput" class="form-label">Memo / Method (Optional)</label>
+        <input id="paymentMemoInput" type="text" placeholder="e.g., Venmo, Check #104, Zelle..." class="form-input" style="font-weight:500;" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="deletePaymentBtn" type="button" class="btn-danger hidden">Delete</button>
+        <div class="modal-actions-right">
+          <button id="cancelPaymentBtn" type="button" class="btn-secondary">Cancel</button>
+          <button id="savePaymentBtn" type="button" class="btn-primary">Save Payment</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Customize Block Prices & Colors                              -->
+  <!-- ===================================================================== -->
+  <dialog id="ratesModal" class="app-dialog" closedby="any" aria-labelledby="ratesModalHeading">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Block Settings</span>
+          <h1 id="ratesModalHeading" class="modal-title">Rates & Block Colors</h1>
+        </div>
+        <button id="closeRatesModalBtn" type="button" class="modal-close" aria-label="Close Rates Settings">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Customize the dollar amount and square color for each tap state. All existing blocks and totals update automatically.
+      </p>
+
+      <!-- 1st Tap Configuration -->
+      <div class="rate-card">
+        <div class="rate-card-top">
+          <span style="font-size:12px;font-weight:800;text-transform:uppercase;">1st Tap Block</span>
+          <span id="previewBadge1" class="rate-badge">$75</span>
+        </div>
+        <div class="rate-inputs">
+          <div style="flex:1;">
+            <label for="rate1Input" class="form-label">Dollar Value ($)</label>
+            <input id="rate1Input" type="number" inputmode="decimal" min="0" step="1" value="75" class="form-input" autofocus />
+          </div>
+          <div>
+            <label for="color1Picker" class="form-label">Color</label>
+            <input id="color1Picker" type="color" value="#f472b6" class="color-picker-input" />
+          </div>
+        </div>
+        <div id="swatches1Container" class="swatch-row"></div>
+      </div>
+
+      <!-- 2nd Tap Configuration -->
+      <div class="rate-card">
+        <div class="rate-card-top">
+          <span style="font-size:12px;font-weight:800;text-transform:uppercase;">2nd Tap Block</span>
+          <span id="previewBadge2" class="rate-badge">$100</span>
+        </div>
+        <div class="rate-inputs">
+          <div style="flex:1;">
+            <label for="rate2Input" class="form-label">Dollar Value ($)</label>
+            <input id="rate2Input" type="number" inputmode="decimal" min="0" step="1" value="100" class="form-input" />
+          </div>
+          <div>
+            <label for="color2Picker" class="form-label">Color</label>
+            <input id="color2Picker" type="color" value="#34d399" class="color-picker-input" />
+          </div>
+        </div>
+        <div id="swatches2Container" class="swatch-row"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="resetRatesBtn" type="button" class="btn-secondary" style="font-size:12px;">Reset</button>
+        <div class="modal-actions-right">
+          <button id="cancelRatesBtn" type="button" class="btn-secondary">Cancel</button>
+          <button id="saveRatesBtn" type="button" class="btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Day Note Editor Modal                                        -->
+  <!-- ===================================================================== -->
+  <dialog id="noteModal" class="app-dialog" closedby="any" aria-labelledby="noteModalDateTitle">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Day Note</span>
+          <h1 id="noteModalDateTitle" class="modal-title">Saturday, Dec 5, 2026</h1>
+        </div>
+        <button id="closeNoteModalBtn" type="button" class="modal-close" aria-label="Close Note">✕</button>
+      </div>
+
+      <textarea
+        id="noteTextarea"
+        rows="4"
+        placeholder="Add daycare notes (e.g., half day, early pickup, sick day, holiday closed)..."
+        class="form-textarea"
+        autofocus
+      ></textarea>
+
+      <div class="modal-actions">
+        <button id="clearNoteBtn" type="button" class="btn-danger">Delete Note</button>
+        <div class="modal-actions-right">
+          <button id="cancelNoteBtn" type="button" class="btn-secondary">Cancel</button>
+          <button id="saveNoteBtn" type="button" class="btn-primary">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: Pay Period Cycle Settings Modal                              -->
+  <!-- ===================================================================== -->
+  <dialog id="cycleModal" class="app-dialog" closedby="any" aria-labelledby="cycleModalHeading">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Billing Schedule</span>
+          <h1 id="cycleModalHeading" class="modal-title">Pay Period Settings</h1>
+        </div>
+        <button id="closeCycleModalBtn" type="button" class="modal-close" aria-label="Close Cycle Settings">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Choose your start date and how many days each pay period lasts (1 to 31 days). All periods before and after align automatically.
+      </p>
+
+      <div class="form-group">
+        <label for="anchorDateInput" class="form-label">Pay Period Start Date</label>
+        <input id="anchorDateInput" type="date" class="form-input" autofocus />
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label for="periodLengthInput" class="form-label" style="margin:0;">Pay Period Length (Days)</label>
+          <span style="font-size:11px;color:var(--text-muted);">1 – 31 days</span>
+        </div>
+
+        <div class="cycle-stepper-row">
+          <button id="decreasePeriodLenBtn" type="button" class="step-btn" aria-label="Decrease days">−</button>
+          <input id="periodLengthInput" type="number" inputmode="numeric" min="1" max="31" step="1" value="14" class="form-input" style="text-align:center;font-size:16px;font-weight:800;" />
+          <button id="increasePeriodLenBtn" type="button" class="step-btn" aria-label="Increase days">+</button>
+        </div>
+
+        <div class="preset-grid">
+          <button type="button" data-days="7" class="preset-btn">7d</button>
+          <button type="button" data-days="14" class="preset-btn">14d</button>
+          <button type="button" data-days="15" class="preset-btn">15d</button>
+          <button type="button" data-days="30" class="preset-btn">30d</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <div class="modal-actions-right">
+          <button id="cancelCycleBtn" type="button" class="btn-secondary">Cancel</button>
+          <button id="saveCycleBtn" type="button" class="btn-primary">Update Cycle</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: Backup, Restore & Tax/FSA CSV Export                         -->
+  <!-- ===================================================================== -->
+  <dialog id="backupModal" class="app-dialog" closedby="any" aria-labelledby="backupModalHeading">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Data &amp; Reports</span>
+          <h1 id="backupModalHeading" class="modal-title">Backup &amp; Export</h1>
+        </div>
+        <button id="closeBackupModalBtn" type="button" class="modal-close" aria-label="Close Backup and Export">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Export spreadsheets for Dependent Care FSA / tax records, or back up and restore all attendance and invoices between devices.
+      </p>
+
+      <div class="export-action-list">
+        <button id="exportInvoicesCsvBtn" type="button" class="export-action-btn">
+          <div>
+            <div class="export-action-title">Export Payment Invoices (CSV)</div>
+            <div class="export-action-sub">Spreadsheet of dates, days covered, amounts &amp; memos</div>
+          </div>
+          <span class="export-action-tag emerald">CSV</span>
+        </button>
+
+        <button id="exportAttendanceCsvBtn" type="button" class="export-action-btn">
+          <div>
+            <div class="export-action-title">Export Attendance Log (CSV)</div>
+            <div class="export-action-sub">All marked calendar days, rates &amp; daily notes</div>
+          </div>
+          <span class="export-action-tag emerald">CSV</span>
+        </button>
+
+        <button id="exportBackupJsonBtn" type="button" class="export-action-btn">
+          <div>
+            <div class="export-action-title">Create Full Backup (JSON)</div>
+            <div class="export-action-sub">Save or share all days, notes, invoices &amp; settings</div>
+          </div>
+          <span class="export-action-tag">BACKUP</span>
+        </button>
+
+        <button id="restoreBackupBtn" type="button" class="export-action-btn">
+          <div>
+            <div class="export-action-title">Restore from Backup (JSON)</div>
+            <div class="export-action-sub">Import a previously saved Daycare Tracker backup file</div>
+          </div>
+          <span class="export-action-tag">IMPORT</span>
+        </button>
+
+        <button id="openInstallFromBackupBtn" type="button" class="export-action-btn hidden">
+          <div>
+            <div class="export-action-title">Install App &amp; Android APK</div>
+            <div class="export-action-sub">Add to iPhone/Android Home Screen or download .apk</div>
+          </div>
+          <span class="export-action-tag emerald">APP</span>
+        </button>
+
+        <a
+          data-support-link
+          href="https://ko-fi.com/zzninety7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="export-action-btn support-export-link"
+        >
+          <div>
+            <div class="export-action-title">Support Daycare Tracker ($1+ Tip)</div>
+            <div class="export-action-sub">Say thanks via Ko-fi — 0% platform fee, no account needed</div>
+          </div>
+          <span class="export-action-tag amber">♥ TIP</span>
+        </a>
+      </div>
+
+      <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+      <div class="privacy-pill">
+        <strong>100% Offline &amp; Private:</strong> Your data is stored only on this device. No accounts, no tracking, no subscriptions. (v1.0.0)
+      </div>
+
+      <div class="modal-actions">
+        <div class="modal-actions-right">
+          <button id="doneBackupBtn" type="button" class="btn-primary" autofocus>Done</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: Install App (iOS/Android PWA) & Direct Android APK Download  -->
+  <!-- ===================================================================== -->
+  <dialog id="installModal" class="app-dialog" closedby="any" aria-labelledby="installModalHeading">
+    <div class="modal-card-body">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Install Offline App</span>
+          <h1 id="installModalHeading" class="modal-title">Get Daycare Tracker</h1>
+        </div>
+        <button id="closeInstallModalBtn" type="button" class="modal-close" aria-label="Close Install Modal">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Install Daycare Tracker directly on your phone for instant full-screen, 100% offline access—no app store account required.
+      </p>
+
+      <!-- Direct 1-Tap Browser Install Prompt (Chrome / Edge / Android when supported) -->
+      <button id="triggerPwaInstallBtn" type="button" class="export-action-btn hidden" style="margin-bottom:10px;border-color:var(--accent-indigo);">
+        <div>
+          <div class="export-action-title">Install App Now (1-Tap)</div>
+          <div class="export-action-sub">Adds icon to your Home Screen &amp; works offline</div>
+        </div>
+        <span class="export-action-tag">INSTALL</span>
+      </button>
+
+      <!-- Direct Android APK Download -->
+      <a
+        id="apkDownloadLink"
+        class="apk-download-link"
+        href="./downloads/Daycare-Tracker-v1.0.0.apk"
+        download="Daycare-Tracker-v1.0.0.apk"
+      >
+        <div>
+          <div class="export-action-title">Download Android App (.apk)</div>
+          <div class="export-action-sub">Native Android package • v1.0.0 • Direct install</div>
+        </div>
+        <span class="export-action-tag emerald">APK</span>
+      </a>
+
+      <!-- iPhone / iPad Safari Steps -->
+      <div class="install-step-card">
+        <div class="install-step-title">
+          <span>iPhone &amp; iPad (Safari)</span>
+          <span class="export-action-tag">iOS</span>
+        </div>
+        <ol class="install-steps-list">
+          <li>Open this page in <strong>Safari</strong>.</li>
+          <li>Tap the <strong>Share</strong> icon (square with upward arrow).</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+        </ol>
+      </div>
+
+      <!-- Android Browser Fallback Steps -->
+      <div class="install-step-card" style="margin-bottom:12px;">
+        <div class="install-step-title">
+          <span>Android (Chrome / Direct APK)</span>
+          <span class="export-action-tag emerald">ANDROID</span>
+        </div>
+        <ol class="install-steps-list">
+          <li><strong>Fastest:</strong> Tap <strong>Download Android App (.apk)</strong> above and open the downloaded file (allow "Install unknown apps" if prompted).</li>
+          <li><strong>Or via Chrome:</strong> Tap <strong>⋮ Menu</strong> → <strong>Add to Home screen</strong> → <strong>Install</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="modal-actions">
+        <div class="modal-actions-right">
+          <button id="doneInstallBtn" type="button" class="btn-primary" autofocus>Done</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
