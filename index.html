@@ -29,20 +29,10 @@
 
     <header class="site-header" id="site-header">
       <div class="container header-inner">
-        <a href="#top" class="brand-mark" aria-label="zzninety7 home">
+        <a href="#all" class="brand-mark" data-area-link="all" aria-label="zzninety7 home">
           <span class="brand-wordmark" id="nav-brand-name">zzninety7</span>
           <span class="brand-domain">zzninety7.com</span>
         </a>
-
-        <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="#work">Work</a>
-          <a href="#design">Graphic Design</a>
-          <a href="#apps">Apps</a>
-          <a href="#photos">Photography</a>
-          <a href="#community">Community</a>
-          <a href="#blog">Blog</a>
-          <a href="#about">About</a>
-        </nav>
 
         <div class="header-actions" id="header-actions">
           <button type="button" class="btn-secondary btn-nav-join" id="member-trigger-btn">
@@ -53,6 +43,22 @@
           </button>
         </div>
       </div>
+
+      <nav class="site-menubar" id="site-menubar" aria-label="Primary site areas">
+        <div class="container menubar-inner">
+          <ul class="menubar-list">
+            <li><a href="#all" class="menubar-link" data-area-link="all" aria-current="page">All</a></li>
+            <li><a href="#daycare-featured" class="menubar-link" data-area-link="daycare-featured">Daycare Tracker</a></li>
+            <li><a href="#work" class="menubar-link" data-area-link="work">Work</a></li>
+            <li><a href="#design" class="menubar-link" data-area-link="design">Graphic Design</a></li>
+            <li><a href="#apps" class="menubar-link" data-area-link="apps">Apps</a></li>
+            <li><a href="#photos" class="menubar-link" data-area-link="photos">Photography</a></li>
+            <li><a href="#community" class="menubar-link" data-area-link="community">Community</a></li>
+            <li><a href="#blog" class="menubar-link" data-area-link="blog">Blog &amp; Chat</a></li>
+            <li><a href="#about" class="menubar-link" data-area-link="about">About</a></li>
+          </ul>
+        </div>
+      </nav>
     </header>
 
     <div id="owner-ribbon" class="owner-ribbon" hidden>
@@ -73,319 +79,337 @@
     </div>
 
     <main id="main-content">
-      <!-- Hero Section -->
-      <section class="hero-section" id="top">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow" id="hero-availability">Independent Studio · Portfolio &amp; Archive</p>
-            <h1 class="hero-title" id="hero-headline">
-              Software, graphic design, and quiet visual studies.
-            </h1>
-            <p class="hero-lead" id="hero-subheadline">
-              A personal studio and digital archive by zzninety7 — independent applications you can download, modernist graphic design, and photographs collected along the way.
-            </p>
-            <div class="hero-actions">
-              <a href="#design" class="btn-primary">Explore Graphic Design</a>
-              <a href="#apps" class="btn-secondary">Download Applications</a>
-            </div>
-            <dl class="hero-metrics" aria-label="Archive summary">
-              <div>
-                <dt>Selected Work</dt>
-                <dd id="metric-projects">—</dd>
-              </div>
-              <div>
-                <dt>Design Studies</dt>
-                <dd id="metric-designs">—</dd>
-              </div>
-              <div>
-                <dt>Apps Released</dt>
-                <dd id="metric-apps">—</dd>
-              </div>
-              <div>
-                <dt>Photographs</dt>
-                <dd id="metric-photos">—</dd>
-              </div>
-            </dl>
-          </div>
-
-          <figure class="hero-figure">
-            <div class="hero-frame">
-              <img
-                id="hero-image"
-                src="/images/hero-studio.jpg"
-                alt="Sunlit minimalist studio desk displaying geometric layout studies and a camera"
-                width="1408"
-                height="768"
-                fetchpriority="high"
-              />
-            </div>
-            <figcaption class="hero-caption" id="hero-caption">
-              00 — Studio Desk, Morning Light &amp; Grid Study
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
       <!-- Status / Toast Banner -->
       <div class="container">
         <div id="global-alert" class="alert-banner" role="alert" hidden></div>
       </div>
 
-      <!-- Featured App Spotlight: Daycare Tracker -->
-      <section class="editorial-section editorial-section-tinted featured-app-section" id="daycare-featured" aria-labelledby="daycare-featured-heading">
-        <div class="container">
-          <article class="featured-app-card">
-            <div class="featured-app-copy">
-              <div class="featured-app-brand">
-                <img
-                  src="/images/daycare/icon-512.png"
-                  alt="Daycare Tracker app icon"
-                  class="featured-app-icon"
-                  width="64"
-                  height="64"
-                  loading="lazy"
-                />
+      <!-- Hero Section -->
+      <div class="area-panel" data-area="hero">
+        <section class="hero-section" id="top">
+          <div class="container hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow" id="hero-availability">Independent Studio · Portfolio &amp; Archive</p>
+              <h1 class="hero-title" id="hero-headline">
+                Software, graphic design, and quiet visual studies.
+              </h1>
+              <p class="hero-lead" id="hero-subheadline">
+                A personal studio and digital archive by zzninety7 — independent applications you can download, modernist graphic design, and photographs collected along the way.
+              </p>
+              <div class="hero-actions">
+                <a href="#design" class="btn-primary" data-area-link="design">Explore Graphic Design</a>
+                <a href="#apps" class="btn-secondary" data-area-link="apps">Download Applications</a>
+              </div>
+              <dl class="hero-metrics" aria-label="Archive summary">
                 <div>
-                  <p class="eyebrow featured-eyebrow">Featured Release &middot; v1.0.0</p>
-                  <h2 id="daycare-featured-heading" class="featured-app-title">Daycare Tracker</h2>
+                  <dt>Selected Work</dt>
+                  <dd id="metric-projects">—</dd>
+                </div>
+                <div>
+                  <dt>Design Studies</dt>
+                  <dd id="metric-designs">—</dd>
+                </div>
+                <div>
+                  <dt>Apps Released</dt>
+                  <dd id="metric-apps">—</dd>
+                </div>
+                <div>
+                  <dt>Photographs</dt>
+                  <dd id="metric-photos">—</dd>
+                </div>
+              </dl>
+            </div>
+
+            <figure class="hero-figure">
+              <div class="hero-frame">
+                <img
+                  id="hero-image"
+                  src="/images/hero-studio.jpg"
+                  alt="Sunlit minimalist studio desk displaying geometric layout studies and a camera"
+                  width="1408"
+                  height="768"
+                  fetchpriority="high"
+                />
+              </div>
+              <figcaption class="hero-caption" id="hero-caption">
+                00 — Studio Desk, Morning Light &amp; Grid Study
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+
+      <!-- Featured App Spotlight: Daycare Tracker -->
+      <div class="area-panel" data-area="daycare-featured">
+        <section class="editorial-section editorial-section-tinted featured-app-section" id="daycare-featured" aria-labelledby="daycare-featured-heading">
+          <div class="container">
+            <article class="featured-app-card">
+              <div class="featured-app-copy">
+                <div class="featured-app-brand">
+                  <img
+                    src="/images/daycare/icon-512.png"
+                    alt="Daycare Tracker app icon"
+                    class="featured-app-icon"
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                  />
+                  <div>
+                    <p class="eyebrow featured-eyebrow">Featured Release &middot; v1.0.0</p>
+                    <h2 id="daycare-featured-heading" class="featured-app-title">Daycare Tracker</h2>
+                  </div>
+                </div>
+
+                <p class="featured-app-desc">
+                  A 100% offline, privacy-first app for parents and caregivers to log daycare attendance, calculate custom daily rates and pay periods, and export CSV payment invoices for Dependent Care FSA &amp; tax records &mdash; with zero accounts or subscriptions.
+                </p>
+
+                <ul class="featured-app-specs" aria-label="Key capabilities">
+                  <li>Installable PWA (iOS &amp; Desktop)</li>
+                  <li>Direct Android APK (4.2 MB)</li>
+                  <li>100% On-Device Storage</li>
+                  <li>CSV &amp; JSON Backup Export</li>
+                </ul>
+
+                <div class="featured-app-actions">
+                  <a href="/daycare/" class="btn-primary">
+                    Launch / Install App &rarr;
+                  </a>
+                  <a
+                    href="/daycare/downloads/Daycare-Tracker-v1.0.0.apk"
+                    class="btn-secondary"
+                    download="Daycare-Tracker-v1.0.0.apk"
+                    data-download-app="app-daycare-tracker"
+                  >
+                    Download Android APK &darr;
+                  </a>
+                  <a
+                    href="https://ko-fi.com/zzninety7"
+                    class="btn-kofi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Support (Ko-fi) &nearr;
+                  </a>
+                </div>
+
+                <div class="featured-app-sublinks">
+                  <a href="/daycare/privacy-policy.html">Privacy Policy</a>
+                  <span aria-hidden="true">&middot;</span>
+                  <a href="https://github.com/Z3BR/daycare-tracker-app" target="_blank" rel="noopener noreferrer">
+                    View on GitHub
+                  </a>
                 </div>
               </div>
 
-              <p class="featured-app-desc">
-                A 100% offline, privacy-first app for parents and caregivers to log daycare attendance, calculate custom daily rates and pay periods, and export CSV payment invoices for Dependent Care FSA &amp; tax records &mdash; with zero accounts or subscriptions.
-              </p>
-
-              <ul class="featured-app-specs" aria-label="Key capabilities">
-                <li>Installable PWA (iOS &amp; Desktop)</li>
-                <li>Direct Android APK (4.2 MB)</li>
-                <li>100% On-Device Storage</li>
-                <li>CSV &amp; JSON Backup Export</li>
-              </ul>
-
-              <div class="featured-app-actions">
-                <a href="/daycare/" class="btn-primary">
-                  Launch / Install App &rarr;
-                </a>
-                <a
-                  href="/daycare/downloads/Daycare-Tracker-v1.0.0.apk"
-                  class="btn-secondary"
-                  download="Daycare-Tracker-v1.0.0.apk"
-                  data-download-app="app-daycare-tracker"
-                >
-                  Download Android APK &darr;
-                </a>
-                <a
-                  href="https://ko-fi.com/zzninety7"
-                  class="btn-kofi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Support (Ko-fi) &nearr;
-                </a>
+              <div class="featured-app-gallery" aria-label="Daycare Tracker app screenshots">
+                <figure class="phone-shot">
+                  <img
+                    src="/images/daycare/screen-calendar.png"
+                    alt="Daycare Tracker attendance calendar dark mode screen"
+                    width="360"
+                    height="780"
+                    loading="lazy"
+                  />
+                  <figcaption>Attendance Calendar</figcaption>
+                </figure>
+                <figure class="phone-shot">
+                  <img
+                    src="/images/daycare/screen-invoices.png"
+                    alt="Daycare Tracker pay periods and invoices screen"
+                    width="360"
+                    height="780"
+                    loading="lazy"
+                  />
+                  <figcaption>Pay Periods &amp; Invoices</figcaption>
+                </figure>
+                <figure class="phone-shot">
+                  <img
+                    src="/images/daycare/screen-payment.png"
+                    alt="Daycare Tracker payment logging modal screen"
+                    width="360"
+                    height="780"
+                    loading="lazy"
+                  />
+                  <figcaption>Quick Payment Log</figcaption>
+                </figure>
               </div>
-
-              <div class="featured-app-sublinks">
-                <a href="/daycare/privacy-policy.html">Privacy Policy</a>
-                <span aria-hidden="true">&middot;</span>
-                <a href="https://github.com/Z3BR/daycare-tracker-app" target="_blank" rel="noopener noreferrer">
-                  View on GitHub
-                </a>
-              </div>
-            </div>
-
-            <div class="featured-app-gallery" aria-label="Daycare Tracker app screenshots">
-              <figure class="phone-shot">
-                <img
-                  src="/images/daycare/screen-calendar.png"
-                  alt="Daycare Tracker attendance calendar dark mode screen"
-                  width="360"
-                  height="780"
-                  loading="lazy"
-                />
-                <figcaption>Attendance Calendar</figcaption>
-              </figure>
-              <figure class="phone-shot">
-                <img
-                  src="/images/daycare/screen-invoices.png"
-                  alt="Daycare Tracker pay periods and invoices screen"
-                  width="360"
-                  height="780"
-                  loading="lazy"
-                />
-                <figcaption>Pay Periods &amp; Invoices</figcaption>
-              </figure>
-              <figure class="phone-shot">
-                <img
-                  src="/images/daycare/screen-payment.png"
-                  alt="Daycare Tracker payment logging modal screen"
-                  width="360"
-                  height="780"
-                  loading="lazy"
-                />
-                <figcaption>Quick Payment Log</figcaption>
-              </figure>
-            </div>
-          </article>
-        </div>
-      </section>
+            </article>
+          </div>
+        </section>
+      </div>
 
       <!-- 01 Selected Work -->
-      <section class="editorial-section" id="work" aria-labelledby="work-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">01</span>
-              <div>
-                <h2 id="work-heading" class="section-title">Selected Work</h2>
-                <p class="section-subtitle">
-                  Software builds, web systems, and creative projects crafted end to end.
-                </p>
+      <div class="area-panel" data-area="work">
+        <section class="editorial-section" id="work" aria-labelledby="work-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">01</span>
+                <div>
+                  <h2 id="work-heading" class="section-title">Selected Work</h2>
+                  <p class="section-subtitle">
+                    Software builds, web systems, and creative projects crafted end to end.
+                  </p>
+                </div>
               </div>
+              <div class="filter-bar" id="work-filters" role="tablist" aria-label="Filter projects by category"></div>
             </div>
-            <div class="filter-bar" id="work-filters" role="tablist" aria-label="Filter projects by category"></div>
+            <div class="work-grid" id="work-grid" aria-live="polite"></div>
           </div>
-          <div class="work-grid" id="work-grid" aria-live="polite"></div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <!-- 02 Graphic Design -->
-      <section class="editorial-section editorial-section-tinted" id="design" aria-labelledby="design-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">02</span>
-              <div>
-                <h2 id="design-heading" class="section-title">Graphic Design</h2>
-                <p class="section-subtitle">
-                  Posters, brand identities, editorial spreads, and typographic explorations.
-                </p>
+      <div class="area-panel" data-area="design">
+        <section class="editorial-section editorial-section-tinted" id="design" aria-labelledby="design-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">02</span>
+                <div>
+                  <h2 id="design-heading" class="section-title">Graphic Design</h2>
+                  <p class="section-subtitle">
+                    Posters, brand identities, editorial spreads, and typographic explorations.
+                  </p>
+                </div>
               </div>
+              <div class="filter-bar" id="design-filters" role="tablist" aria-label="Filter graphic design by discipline"></div>
             </div>
-            <div class="filter-bar" id="design-filters" role="tablist" aria-label="Filter graphic design by discipline"></div>
+            <div class="design-grid" id="design-grid" aria-live="polite"></div>
           </div>
-          <div class="design-grid" id="design-grid" aria-live="polite"></div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <!-- 03 Downloadable Applications -->
-      <section class="editorial-section" id="apps" aria-labelledby="apps-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">03</span>
-              <div>
-                <h2 id="apps-heading" class="section-title">Applications &amp; Downloads</h2>
-                <p class="section-subtitle">
-                  Tools and standalone apps I have made — packaged with version history and direct downloads.
-                </p>
+      <div class="area-panel" data-area="apps">
+        <section class="editorial-section" id="apps" aria-labelledby="apps-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">03</span>
+                <div>
+                  <h2 id="apps-heading" class="section-title">Applications &amp; Downloads</h2>
+                  <p class="section-subtitle">
+                    Tools and standalone apps I have made — packaged with version history and direct downloads.
+                  </p>
+                </div>
               </div>
             </div>
+            <div class="apps-list" id="apps-list" aria-live="polite"></div>
           </div>
-          <div class="apps-list" id="apps-list" aria-live="polite"></div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <!-- 04 Photography -->
-      <section class="editorial-section editorial-section-tinted" id="photos" aria-labelledby="photos-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">04</span>
-              <div>
-                <h2 id="photos-heading" class="section-title">Photography</h2>
-                <p class="section-subtitle">
-                  Personal frames, architectural geometry, and quiet landscapes. Click any plate to inspect full size.
-                </p>
+      <div class="area-panel" data-area="photos">
+        <section class="editorial-section editorial-section-tinted" id="photos" aria-labelledby="photos-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">04</span>
+                <div>
+                  <h2 id="photos-heading" class="section-title">Photography</h2>
+                  <p class="section-subtitle">
+                    Personal frames, architectural geometry, and quiet landscapes. Click any plate to inspect full size.
+                  </p>
+                </div>
               </div>
+              <div class="filter-bar" id="photo-filters" role="tablist" aria-label="Filter photography by series"></div>
             </div>
-            <div class="filter-bar" id="photo-filters" role="tablist" aria-label="Filter photography by series"></div>
+            <div class="photo-grid" id="photo-grid" aria-live="polite"></div>
           </div>
-          <div class="photo-grid" id="photo-grid" aria-live="polite"></div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <!-- 05 Community Showcase -->
-      <section class="editorial-section" id="community" aria-labelledby="community-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">05</span>
-              <div>
-                <h2 id="community-heading" class="section-title">Community Showcase</h2>
-                <p class="section-subtitle">
-                  Join with your own @handle to share what you have made &mdash; either simply to showcase it, or open for tips, tricks, advice, and encouragement.
-                </p>
+      <div class="area-panel" data-area="community">
+        <section class="editorial-section" id="community" aria-labelledby="community-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">05</span>
+                <div>
+                  <h2 id="community-heading" class="section-title">Community Showcase</h2>
+                  <p class="section-subtitle">
+                    Join with your own @handle to share what you have made &mdash; either simply to showcase it, or open for tips, tricks, advice, and encouragement.
+                  </p>
+                </div>
+              </div>
+              <div class="section-cta-group">
+                <button type="button" class="btn-primary" id="share-work-btn">
+                  + Share Creation
+                </button>
               </div>
             </div>
-            <div class="section-cta-group">
-              <button type="button" class="btn-primary" id="share-work-btn">
-                + Share Creation
-              </button>
-            </div>
-          </div>
 
-          <div class="filter-bar community-filter-row" id="community-filters" role="tablist" aria-label="Filter community creations"></div>
-          <div class="community-grid" id="community-grid" aria-live="polite"></div>
-        </div>
-      </section>
+            <div class="filter-bar community-filter-row" id="community-filters" role="tablist" aria-label="Filter community creations"></div>
+            <div class="community-grid" id="community-grid" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
 
       <!-- 06 Community Blog & Chat -->
-      <section class="editorial-section editorial-section-tinted" id="blog" aria-labelledby="blog-heading">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-heading-group">
-              <span class="section-index">06</span>
-              <div>
-                <h2 id="blog-heading" class="section-title">Community Blog &amp; Chat</h2>
-                <p class="section-subtitle">
-                  An open space to talk about anything and everything regarding the site, apps, graphic design, and projects you are building.
-                </p>
+      <div class="area-panel" data-area="blog">
+        <section class="editorial-section editorial-section-tinted" id="blog" aria-labelledby="blog-heading">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <span class="section-index">06</span>
+                <div>
+                  <h2 id="blog-heading" class="section-title">Community Blog &amp; Chat</h2>
+                  <p class="section-subtitle">
+                    An open space to talk about anything and everything regarding the site, apps, graphic design, and projects you are building.
+                  </p>
+                </div>
+              </div>
+              <div class="section-cta-group">
+                <button type="button" class="btn-primary" id="new-blog-btn">
+                  + Start a Discussion
+                </button>
               </div>
             </div>
-            <div class="section-cta-group">
-              <button type="button" class="btn-primary" id="new-blog-btn">
-                + Start a Discussion
-              </button>
-            </div>
-          </div>
 
-          <div class="filter-bar community-filter-row" id="blog-filters" role="tablist" aria-label="Filter blog topics"></div>
-          <div class="blog-list" id="blog-list" aria-live="polite"></div>
-        </div>
-      </section>
+            <div class="filter-bar community-filter-row" id="blog-filters" role="tablist" aria-label="Filter blog topics"></div>
+            <div class="blog-list" id="blog-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
 
       <!-- 07 About & Contact -->
-      <section class="editorial-section" id="about" aria-labelledby="about-heading">
-        <div class="container about-grid">
-          <div class="section-heading-group">
-            <span class="section-index">07</span>
-            <div>
-              <h2 id="about-heading" class="section-title">About &amp; Contact</h2>
-              <p class="section-subtitle" id="about-location">United States</p>
-            </div>
-          </div>
-
-          <div class="about-body">
-            <p class="about-text" id="about-bio"></p>
-
-            <div class="about-details">
-              <div class="about-detail-block">
-                <h3>Disciplines</h3>
-                <ul>
-                  <li>Application Development &amp; Utilities</li>
-                  <li>Graphic Design &amp; Visual Identity</li>
-                  <li>Editorial Typography &amp; Print Layouts</li>
-                  <li>Architectural &amp; Landscape Photography</li>
-                </ul>
-              </div>
-              <div class="about-detail-block">
-                <h3>Connect</h3>
-                <ul class="contact-links" id="contact-links"></ul>
+      <div class="area-panel" data-area="about">
+        <section class="editorial-section" id="about" aria-labelledby="about-heading">
+          <div class="container about-grid">
+            <div class="section-heading-group">
+              <span class="section-index">07</span>
+              <div>
+                <h2 id="about-heading" class="section-title">About &amp; Contact</h2>
+                <p class="section-subtitle" id="about-location">United States</p>
               </div>
             </div>
+
+            <div class="about-body">
+              <p class="about-text" id="about-bio"></p>
+
+              <div class="about-details">
+                <div class="about-detail-block">
+                  <h3>Disciplines</h3>
+                  <ul>
+                    <li>Application Development &amp; Utilities</li>
+                    <li>Graphic Design &amp; Visual Identity</li>
+                    <li>Editorial Typography &amp; Print Layouts</li>
+                    <li>Architectural &amp; Landscape Photography</li>
+                  </ul>
+                </div>
+                <div class="about-detail-block">
+                  <h3>Connect</h3>
+                  <ul class="contact-links" id="contact-links"></ul>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">

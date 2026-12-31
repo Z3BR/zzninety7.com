@@ -295,6 +295,28 @@ async function syncCommunityStarterOnce() {
   }
 }
 
+async function reserveStudioHandleOnce() {
+  if (!adminDb) return;
+  try {
+    const markerRef = adminDb.collection('_serverMigrations').doc('reserve-studio-handle-v1');
+    if ((await markerRef.get()).exists) return;
+
+    const handleRef = adminDb.collection('handles').doc('zzninety7_studio');
+    const batch = adminDb.batch();
+    if (!(await handleRef.get()).exists) {
+      batch.set(handleRef, {
+        uid: 'zzninety7-studio',
+        handle: 'zzninety7_studio',
+        createdAt: new Date().toISOString()
+      });
+    }
+    batch.set(markerRef, { appliedAt: new Date().toISOString() });
+    await batch.commit();
+  } catch (err) {
+    console.warn('[zzninety7] Studio handle reservation skipped:', err.message);
+  }
+}
+
 const distDir = path.join(__dirname, 'dist');
 app.use(
   '/assets',
@@ -326,6 +348,7 @@ app.listen(port, host, () => {
     seedFirestoreIfEmpty()
       .then(() => syncDaycareTrackerOnce())
       .then(() => syncCommunityStarterOnce())
+      .then(() => reserveStudioHandleOnce())
       .catch(() => {});
   }
 });

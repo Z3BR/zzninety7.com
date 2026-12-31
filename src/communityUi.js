@@ -688,7 +688,9 @@ export function initCommunity({ attachDialogLightDismissFallback, showGlobalAler
       try {
         const res = await checkHandleAvailable(clean);
         if (normalizeHandle(dom.memberHandleInput.value) !== res.handle) return;
-        dom.memberHandleStatus.textContent = res.available
+        dom.memberHandleStatus.textContent = res.reserved
+          ? `@${res.handle} is reserved for the site studio.`
+          : res.available
           ? `@${res.handle} is available!`
           : `@${res.handle} is already taken.`;
       } catch {

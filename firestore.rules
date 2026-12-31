@@ -80,6 +80,10 @@ service cloud.firestore {
       return val is string && val.matches('^[a-z0-9_]{3,24}$');
     }
 
+    function isReservedHandle(val) {
+      return val in ['zzninety7', 'zzninety7_studio', 'admin', 'owner', 'support', 'moderator'];
+    }
+
     function isValidEmail(email) {
       return email is string
         && email.size() <= 120
@@ -414,6 +418,7 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
+        && (!isReservedHandle(request.resource.data.handle) || isAdmin())
         && isValidMember(request.resource.data)
         && existsAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle))
         && getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid;
@@ -429,6 +434,7 @@ service cloud.firestore {
       allow create: if isAuthenticated()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.handle == handle
+        && (!isReservedHandle(handle) || isAdmin())
         && isValidHandleDoc(request.resource.data)
         && existsAfter(/databases/$(database)/documents/members/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.handle == handle;
@@ -449,14 +455,16 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && isValidCommunityWork(request.resource.data)
         && (
-          ((isOwner(resource.data.ownerId) || isAdmin())
+          (isAdmin()
             && areImmutableFieldsUnchanged(['ownerId', 'ownerHandle', 'createdAt', 'likedBy', 'likesCount']))
-          || (request.auth.uid != resource.data.ownerId
+          || (isOwner(resource.data.get('ownerId', ''))
+            && areImmutableFieldsUnchanged(['ownerId', 'ownerHandle', 'createdAt', 'likedBy', 'likesCount', 'isPublic']))
+          || (request.auth.uid != resource.data.get('ownerId', '')
             && resource.data.get('isPublic', false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
             && isValidLikeToggle(resource.data, request.resource.data))
         );
-      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+      allow delete: if isOwner(resource.data.get('ownerId', '')) || isAdmin();
 
       match /tips/{tipId} {
         allow get, list: if isAdmin()
@@ -470,11 +478,11 @@ service cloud.firestore {
           && request.resource.data.authorHandle == memberHandle()
           && isValidTip(request.resource.data);
         allow update: if false;
-        allow delete: if isOwner(resource.data.authorId)
+        allow delete: if isOwner(resource.data.get('authorId', ''))
           || isAdmin()
           || (isAuthenticated()
             && exists(/databases/$(database)/documents/communityWorks/$(workId))
-            && get(/databases/$(database)/documents/communityWorks/$(workId)).data.ownerId == request.auth.uid);
+            && get(/databases/$(database)/documents/communityWorks/$(workId)).data.get('ownerId', '') == request.auth.uid);
       }
     }
 
@@ -491,14 +499,16 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && isValidBlogPost(request.resource.data)
         && (
-          ((isOwner(resource.data.authorId) || isAdmin())
+          (isAdmin()
             && areImmutableFieldsUnchanged(['authorId', 'authorHandle', 'createdAt', 'likedBy', 'likesCount']))
-          || (request.auth.uid != resource.data.authorId
+          || (isOwner(resource.data.get('authorId', ''))
+            && areImmutableFieldsUnchanged(['authorId', 'authorHandle', 'createdAt', 'likedBy', 'likesCount', 'isPublic']))
+          || (request.auth.uid != resource.data.get('authorId', '')
             && resource.data.get('isPublic', false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
             && isValidLikeToggle(resource.data, request.resource.data))
         );
-      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+      allow delete: if isOwner(resource.data.get('authorId', '')) || isAdmin();
 
       match /comments/{commentId} {
         allow get, list: if isAdmin()
@@ -511,11 +521,11 @@ service cloud.firestore {
           && request.resource.data.authorHandle == memberHandle()
           && isValidComment(request.resource.data);
         allow update: if false;
-        allow delete: if isOwner(resource.data.authorId)
+        allow delete: if isOwner(resource.data.get('authorId', ''))
           || isAdmin()
           || (isAuthenticated()
             && exists(/databases/$(database)/documents/blogPosts/$(postId))
-            && get(/databases/$(database)/documents/blogPosts/$(postId)).data.authorId == request.auth.uid);
+            && get(/databases/$(database)/documents/blogPosts/$(postId)).data.get('authorId', '') == request.auth.uid);
       }
     }
 

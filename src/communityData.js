@@ -10,9 +10,17 @@ import {
   where,
   writeBatch
 } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from './firebase.js';
+import { auth, db, handleFirestoreError, isOwnerUser, OperationType } from './firebase.js';
 
 export const HANDLE_REGEX = /^[a-z0-9_]{3,24}$/;
+export const RESERVED_HANDLES = new Set([
+  'zzninety7',
+  'zzninety7_studio',
+  'admin',
+  'owner',
+  'support',
+  'moderator'
+]);
 
 export function normalizeHandle(raw) {
   return String(raw || '')
@@ -35,15 +43,18 @@ export async function fetchMemberProfile(uid) {
 export async function checkHandleAvailable(rawHandle) {
   const handle = normalizeHandle(rawHandle);
   if (!HANDLE_REGEX.test(handle)) {
-    return { valid: false, available: false, handle };
+    return { valid: false, available: false, reserved: false, handle };
+  }
+  if (RESERVED_HANDLES.has(handle) && !isOwnerUser(auth.currentUser)) {
+    return { valid: true, available: false, reserved: true, handle };
   }
   if (!auth.currentUser) {
-    return { valid: true, available: null, handle };
+    return { valid: true, available: null, reserved: false, handle };
   }
   const path = `handles/${handle}`;
   try {
     const snap = await getDoc(doc(db, 'handles', handle));
-    return { valid: true, available: !snap.exists(), handle };
+    return { valid: true, available: !snap.exists(), reserved: false, handle };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, path);
   }
@@ -56,6 +67,9 @@ export async function claimMemberProfile({ handle: rawHandle, displayName, bio =
   const handle = normalizeHandle(rawHandle);
   if (!HANDLE_REGEX.test(handle)) {
     throw new Error('Handle must be 3–24 characters using lowercase letters, numbers, or underscores.');
+  }
+  if (RESERVED_HANDLES.has(handle) && !isOwnerUser(user)) {
+    throw new Error(`@${handle} is reserved for the site studio. Please pick another handle.`);
   }
   const cleanName = String(displayName || '').trim().slice(0, 60);
   if (!cleanName) {

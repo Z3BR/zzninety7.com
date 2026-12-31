@@ -1252,9 +1252,109 @@ function bindEvents() {
   });
 }
 
+function initSectionMenuBar() {
+  const validAreas = new Set([
+    'all',
+    'daycare-featured',
+    'work',
+    'design',
+    'apps',
+    'photos',
+    'community',
+    'blog',
+    'about'
+  ]);
+  const panels = Array.from(document.querySelectorAll('.area-panel[data-area]'));
+  const navLinks = Array.from(document.querySelectorAll('#site-menubar [data-area-link]'));
+  const supportsUntilFound = 'onbeforematch' in HTMLElement.prototype;
+
+  function setActiveArea(rawArea, updateHash = true, scrollTop = true) {
+    const area = validAreas.has(rawArea) ? rawArea : 'all';
+
+    panels.forEach((panel) => {
+      const panelArea = panel.dataset.area;
+      const shouldShow = area === 'all' || panelArea === area;
+      if (shouldShow) {
+        panel.removeAttribute('hidden');
+      } else if (supportsUntilFound) {
+        panel.setAttribute('hidden', 'until-found');
+      } else {
+        panel.hidden = true;
+      }
+    });
+
+    navLinks.forEach((link) => {
+      if (link.dataset.areaLink === area) {
+        link.setAttribute('aria-current', 'page');
+        link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    if (updateHash) {
+      const nextHash = area === 'all' ? '#all' : `#${area}`;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
+      }
+    }
+
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-area-link]');
+    if (link) {
+      event.preventDefault();
+      setActiveArea(link.dataset.areaLink, true, true);
+      return;
+    }
+
+    // Intercept internal section hash links (e.g. from cards/hero/footer) so they jump with zero scroll
+    const hashAnchor = event.target.closest('a[href^="#"]');
+    if (hashAnchor && !hashAnchor.hasAttribute('data-area-link')) {
+      const target = hashAnchor.getAttribute('href').slice(1);
+      if (target === 'top') {
+        event.preventDefault();
+        setActiveArea('all', true, true);
+      } else if (validAreas.has(target)) {
+        event.preventDefault();
+        setActiveArea(target, true, true);
+      }
+    }
+  });
+
+  // Synchronize active area when browser Find-in-page reveals a hidden="until-found" panel
+  panels.forEach((panel) => {
+    panel.addEventListener('beforematch', () => {
+      const area = panel.dataset.area === 'hero' ? 'all' : panel.dataset.area;
+      setActiveArea(area, true, false);
+    });
+  });
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash || hash === 'top' || hash === 'all') {
+      setActiveArea('all', false, true);
+    } else if (validAreas.has(hash)) {
+      setActiveArea(hash, false, true);
+    }
+  });
+
+  const initialHash = window.location.hash.replace(/^#/, '');
+  if (validAreas.has(initialHash) && initialHash !== 'all') {
+    setActiveArea(initialHash, false, false);
+  } else {
+    setActiveArea('all', false, false);
+  }
+}
+
 // Initialize app
 if (ensureLocalhostOrigin()) {
   bindEvents();
+  initSectionMenuBar();
   const community = initCommunity({
     attachDialogLightDismissFallback,
     showGlobalAlert
